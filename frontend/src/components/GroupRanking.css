@@ -1,0 +1,44 @@
+.karma-ranking { display: grid; gap: 1rem; min-width: 0; }
+.karma-ranking-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.karma-ranking-head h2 { margin: 0 0 .25rem; }
+.karma-ranking-head p { margin: 0; opacity: .75; }
+.karma-ranking-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.karma-ranking-group { display: flex; flex-direction: column; gap: .4rem; max-width: 30rem; }
+.karma-ranking-group select { min-height: 2.5rem; padding: .5rem; border-radius: .5rem; }
+.karma-ranking-summary { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+.karma-ranking-summary span, .karma-ranking-summary small { opacity: .72; }
+.karma-ranking-table-wrap { overflow-x: auto; border: 1px solid #cad1d8; border-radius: .75rem; }
+.karma-ranking-table { border-collapse: collapse; width: 100%; text-align: left; }
+.karma-ranking-table th, .karma-ranking-table td { padding: .75rem 1rem; border-bottom: 1px solid #e2e5e9; }
+.karma-ranking-table th { background: #eef2f6; color: #1c2934; }
+.karma-ranking-table tbody tr:last-child td { border-bottom: 0; }
+.karma-ranking-table tbody tr:nth-child(even) { background: rgba(98, 114, 134, .055); }
+.karma-ranking-place, .karma-ranking-score { font-weight: 800; font-variant-numeric: tabular-nums; }
+.karma-ranking-place { font-size: 1.35rem; }
+.karma-ranking-score { font-size: 1.15rem; }
+.karma-ranking-name { font-weight: 600; }
+.karma-ranking-status, .karma-ranking-empty, .karma-ranking-footnote { opacity: .82; }
+.karma-ranking--projector { position: fixed; inset: 0; z-index: 10000; overflow: auto; background: #101827; color: #fff; padding: clamp(1rem, 3vw, 3rem); align-content: start; }
+.karma-ranking--projector .karma-ranking-head h2 { font-size: clamp(1.6rem, 3vw, 3rem); }
+.karma-ranking--projector .karma-ranking-summary { font-size: clamp(1.1rem, 2vw, 1.8rem); }
+.karma-ranking--projector .karma-ranking-table-wrap { border-color: #6e7889; }
+.karma-ranking--projector .karma-ranking-table { font-size: clamp(1rem, 2.25vw, 2rem); }
+.karma-ranking--projector .karma-ranking-table th { background: #263348; color: #fff; }
+.karma-ranking--projector .karma-ranking-table td { border-color: #465269; }
+.karma-ranking--projector .karma-ranking-table tbody tr:nth-child(even) { background: #1d2a3c; }
+.karma-ranking--projector .karma-ranking-place { font-size: 1.3em; }
+.karma-ranking--projector .karma-ranking-score { font-size: 1.1em; }
+.karma-ranking--projector button { border: 1px solid #abb6c8; }
+@media (max-width: 650px) { .karma-ranking-table th, .karma-ranking-table td { padding: .5rem; } }
+
+/* Vista gamificada exclusiva del alumnado. El modo proyector funciona por separado. */
+.karma-ranking-player { display: flex; align-items: center; gap: 1.25rem; background: linear-gradient(115deg, #18335c, #245ca0); color: #fff; border-radius: 18px; padding: clamp(1rem, 2.5vw, 1.65rem); }
+.karma-ranking-player-badge { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: rgba(255,255,255,.15); font-size: 2.4rem; flex-shrink: 0; }
+.karma-ranking-player-info > span { font-size: .78rem; font-weight: 800; letter-spacing: .12em; color: #d7e7ff; }
+.karma-ranking-player-info > strong { display: block; font-size: clamp(2rem, 4vw, 3rem); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.karma-ranking-player-info > strong small { font-size: 1rem; color: #d7e7ff; }
+.karma-ranking-player-info p { margin: .25rem 0 0; color: #eef4ff; }
+.karma-ranking-table tbody tr.karma-ranking-my-row { background: #e1f2eb; box-shadow: inset 4px 0 #15803d; }
+.karma-ranking-my-row td { border-bottom-color: #c1ddd0; }
+.karma-ranking-you { display: inline-block; background: #166534; color: #fff; padding: .2rem .5rem; border-radius: 999px; font-size: .75rem; margin-left: .65rem; vertical-align: middle; }
+@media (max-width: 650px) { .karma-ranking-player { align-items: flex-start; gap: .7rem; } .karma-ranking-player-badge { width: 50px; height: 50px; font-size: 1.8rem; } }

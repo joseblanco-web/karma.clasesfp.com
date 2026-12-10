@@ -1,0 +1,202 @@
+import TeacherGroups from './TeacherGroups'
+import { useState } from 'react'
+import AdminReports from './AdminReports'
+import AdminCancellations from './AdminCancellations'
+import AdminUsers from './AdminUsers'
+import AdminAcademic from './AdminAcademic'
+import AdminCatalogs from './AdminCatalogs'
+import GroupRanking from './GroupRanking'
+import AdminSystem from './AdminSystem'
+import StudentKarma from './StudentKarma'
+import type { AuthUser } from '../api/auth'
+
+type SectionId =
+  | 'home'
+  | 'users'
+  | 'admin-groups'
+  | 'students'
+  | 'behaviors'
+  | 'audit'
+  | 'cancellations'
+  | 'settings'
+  | 'catalogs'
+  | 'movements'
+  | 'teacher-groups'
+  | 'transactions'
+  | 'my-karma'
+  | 'ranking'
+
+type NavItem = { id: SectionId; title: string; description: string }
+
+const HOME: NavItem = {
+  id: 'home',
+  title: 'Inicio',
+  description: 'Resumen de las opciones disponibles para tu rol.',
+}
+
+const ADMIN_ITEMS: NavItem[] = [
+  HOME,
+  { id: 'users', title: 'Usuarios', description: 'Gestión de cuentas y permisos.' },
+  { id: 'admin-groups', title: 'Grupos', description: 'Gestión de los grupos académicos.' },
+  { id: 'students', title: 'Alumnado', description: 'Gestión de estudiantes y matrículas.' },
+  { id: 'audit', title: 'Auditoría', description: 'Consulta del registro de acciones.' },
+  { id: 'cancellations', title: 'Anulaciones', description: 'Auditoría de movimientos de karma anulados.' },
+  { id: 'catalogs', title: 'Catálogos', description: 'Conductas y niveles de karma.' },
+  { id: 'settings', title: 'Configuración', description: 'Opciones globales y copias de seguridad.' },
+  { id: 'movements', title: 'Anotaciones', description: 'Consulta global de movimientos de karma.' },
+  { id: 'ranking', title: 'Clasificación', description: 'Clasificación por grupo con los datos autorizados.' },
+]
+const TEACHER_ITEMS: NavItem[] = [
+  HOME,
+  { id: 'teacher-groups', title: 'Mis grupos', description: 'Consulta el alumnado y registra movimientos de karma.' },
+  { id: 'ranking', title: 'Clasificación', description: 'Clasificación por grupo con los datos autorizados.' },
+]
+const STUDENT_ITEMS: NavItem[] = [
+  HOME,
+  { id: 'my-karma', title: 'Mi karma', description: 'Información individual autorizada.' },
+  { id: 'ranking', title: 'Clasificación', description: 'Clasificación por grupo con los datos autorizados.' },
+]
+
+function itemsFor(role: string): NavItem[] {
+  switch (role) {
+    case 'ADMINISTRATOR': return ADMIN_ITEMS
+    case 'TEACHER': return TEACHER_ITEMS
+    case 'STUDENT': return STUDENT_ITEMS
+    default: return []
+  }
+}
+
+function roleLabel(role: string): string {
+  switch (role) {
+    case 'ADMINISTRATOR': return 'Administración'
+    case 'TEACHER': return 'Profesorado'
+    case 'STUDENT': return 'Alumnado'
+    default: return 'Rol desconocido'
+  }
+}
+
+interface Props {
+  user: AuthUser
+  busy: boolean
+  error: string | null
+  onLogout: () => void
+  onChangePassword: () => void
+}
+
+/**
+ * Navegación y página de inicio de cada perfil.
+ * Selecciona el menú a partir de user.role y conserva la sección activa. Delega el cierre de
+ * sesión y el cambio de contraseña en App. Mientras hay un lote docente pendiente, bloquea las
+ * acciones que abandonarían el registro.
+ */
+export default function RoleDashboard({
+  user, busy, error, onLogout, onChangePassword,
+}: Props) {
+  const [section, setSection] = useState<SectionId>('home')
+  const [navLocked, setNavLocked] = useState(false)
+  const items = itemsFor(user.role)
+  const selected = items.find((item) => item.id === section) ?? HOME
+  const displayName = [user.first_name, user.last_name]
+    .filter(Boolean)
+    .join(' ') || user.email
+
+  return (
+    <div className="dashboard-shell">
+      <aside className="sidebar" aria-label="Navegación principal">
+        <div className="sidebar-brand">
+          <div className="brand-mark" aria-hidden="true">K</div>
+          <div><strong>Karma FPGB</strong><small>{roleLabel(user.role)}</small></div>
+        </div>
+        <nav className="main-nav" aria-label="Secciones de tu rol">
+          {items.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              className={selected.id === item.id ? 'nav-item active' : 'nav-item'}
+              aria-current={selected.id === item.id ? 'page' : undefined}
+              disabled={navLocked}
+              onClick={() => setSection(item.id)}
+            >
+              {item.title}
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="dashboard-main">
+        <header className="topbar">
+          <div className="identity">
+            <strong>{displayName}</strong>
+            <span>{user.email}</span>
+          </div>
+          <div className="topbar-actions">
+            <button className="button-secondary" type="button" onClick={onChangePassword} disabled={busy || navLocked}>
+              Cambiar contraseña
+            </button>
+            <button type="button" onClick={onLogout} disabled={busy || navLocked}>
+              {busy ? 'Cerrando...' : 'Cerrar sesión'}
+            </button>
+          </div>
+        </header>
+        <main className="dashboard-content">
+          {navLocked && (
+            <p className="bulk-warning" role="status">
+              Tienes un registro múltiple en curso o pendiente de revisión. Finalízalo antes de cambiar de sección o cerrar sesión.
+            </p>
+          )}
+          <p className="eyebrow">{roleLabel(user.role)}</p>
+          <h1>{selected.title}</h1>
+          <p className="subtitle">{selected.description}</p>
+
+          {user.role === 'ADMINISTRATOR' && section === 'home' ? (
+            <AdminReports mode="summary" />
+          ) : user.role === 'STUDENT' && section === 'home' ? (
+            <StudentKarma compact />
+          ) : section === 'home' ? (
+            <div className="feature-grid">
+              {items.filter((item) => item.id !== 'home').map((item) => (
+                <button className="feature-card" type="button" key={item.id} disabled={navLocked} onClick={() => setSection(item.id)}>
+                  <strong>{item.title}</strong>
+                  <span>{item.description}</span>
+                  <small>Ver sección →</small>
+                </button>
+              ))}
+              {items.length === 0 && <p>Tu rol no tiene un panel configurado. Contacta con administración.</p>}
+            </div>
+          ) : section === 'teacher-groups' && user.role === 'TEACHER' ? (
+            <TeacherGroups onBulkLockChanged={setNavLocked} />
+          ) : user.role === 'ADMINISTRATOR' && section === 'users' ? (
+            <AdminUsers currentUserId={user.id} />
+          ) : user.role === 'ADMINISTRATOR' && (section === 'admin-groups' || section === 'students') ? (
+            <AdminAcademic initialTab={section === 'admin-groups' ? 'groups' : 'students'} />
+          ) : user.role === 'ADMINISTRATOR' && section === 'catalogs' ? (
+            <AdminCatalogs initialTab="behaviors" />
+          ) : user.role === 'ADMINISTRATOR' && section === 'settings' ? (
+            <AdminSystem />
+          ) : user.role === 'ADMINISTRATOR' && section === 'movements' ? (
+            <AdminReports mode="movements" />
+          ) : user.role === 'ADMINISTRATOR' && section === 'audit' ? (
+            <AdminReports mode="audit" />
+          ) : user.role === 'ADMINISTRATOR' && section === 'cancellations' ? (
+            <AdminCancellations />
+          ) : user.role === 'STUDENT' && section === 'my-karma' ? (
+            <StudentKarma />
+          ) : section === 'ranking' && (user.role === 'STUDENT' || user.role === 'TEACHER' || user.role === 'ADMINISTRATOR') ? (
+            <GroupRanking role={user.role === 'STUDENT' ? 'STUDENT' : user.role === 'TEACHER' ? 'TEACHER' : 'ADMINISTRATOR'} />
+          ) : (
+            <section className="placeholder-panel">
+              <h2>{selected.title}</h2>
+              <p>
+                La navegación de esta sección está preparada. Las funciones y los datos estarán disponibles en el próximo módulo.
+              </p>
+              <button className="button-secondary" type="button" onClick={() => setSection('home')}>
+                Volver al inicio
+              </button>
+            </section>
+          )}
+          {error && <p className="error-message" role="alert">{error}</p>}
+        </main>
+      </div>
+    </div>
+  )
+}

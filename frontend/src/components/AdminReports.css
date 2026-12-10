@@ -1,0 +1,22 @@
+.admin-reports {display:grid;gap:18px}
+.admin-reports-header {display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.admin-reports-header h2 {margin:0 0 7px;font-size:1.3rem}
+.admin-reports-header p,.admin-note {color:#60758d;font-size:14px;line-height:1.5;margin:0}
+.admin-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.admin-stat {display:grid;gap:10px;background:#fff;padding:20px;border:1px solid #dce5ef;border-radius:14px}
+.admin-stat span {font-size:13px;font-weight:600;color:#536b87}
+.admin-stat strong {font-size:2rem;font-variant-numeric:tabular-nums}
+.admin-stat small {font-size:12px;line-height:1.45;color:#667890}
+.admin-filters {display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid #dce5ef;border-radius:12px;padding:14px}
+.admin-filters label {font-size:13px;font-weight:600}
+.admin-filters input,.admin-filters select {font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;color:#20344b;margin:0}
+.admin-filters input {flex:1;min-width:180px}
+.admin-table-wrap {overflow-x:auto;border:1px solid #dce5ef;border-radius:12px;background:#fff}
+.admin-table {border-collapse:collapse;width:100%;min-width:710px;text-align:left}
+.admin-table th {background:#eef3f9;color:#4b627b;font-size:12px;font-weight:700;white-space:nowrap}
+.admin-table td,.admin-table th {border-bottom:1px solid #e6edf5;padding:13px 14px}
+.admin-table tbody tr:last-child td {border:0}
+.admin-table td {font-size:13px}
+.admin-points {font-weight:700;font-variant-numeric:tabular-nums}
+.admin-empty {padding:25px;border-radius:10px;border:1px dashed #bdcbdc;background:#fff;color:#60758d}
+@media(max-width:580px){.admin-reports-header button{width:100%}.admin-filters{display:grid}.admin-filters input,.admin-filters select{width:100%}}

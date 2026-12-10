@@ -1,0 +1,57 @@
+
+# Datos y secretos locales
+backend/.env
+backend/.venv/
+backend/karma_fpgb.db*
+**/__pycache__/
+**/*.pyc
+frontend/node_modules/
+frontend/dist/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# React
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bases de datos
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+backups/
+
+# Copias y diagnósticos
+*.bak
+*.bak.*
+*.log
+reports/
+diagnostic_*.json
+*.zip
+
+# Datos que revisaremos antes de publicar
+*.xlsx
+*.xls
+*.csv
+
+# Editor
+.vscode/
+
+# Metadatos de Windows
+*:Zone.Identifier
+
+# Historial local de la terminal
+/historial.txt

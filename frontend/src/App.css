@@ -1,0 +1,165 @@
+.app-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.auth-card { width: 100%; max-width: 440px; margin-inline: auto; background: white; border: 1px solid #e3e9f0; border-radius: 18px; padding: 36px; box-shadow: 0 14px 45px rgb(22 40 65 / 8%); }
+.brand-mark { width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; background: #264879; color: white; font-size: 27px; font-weight: 800; margin-bottom: 20px; }
+h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
+h2 { margin: 22px 0 14px; font-size: 1.2rem; }
+.subtitle { color: #66758a; margin: 10px 0 24px; line-height: 1.5; }
+form { display: grid; gap: 10px; }
+label { font-size: 14px; font-weight: 600; }
+input { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 9px; background: white; color: #182334; margin-bottom: 7px; }
+input:focus-visible, button:focus-visible { outline: 3px solid #8cb8f5; outline-offset: 2px; }
+button { padding: 12px 16px; background: #264879; color: white; border: 0; border-radius: 9px; font-weight: 600; }
+button:hover:not(:disabled) { background: #193459; }
+form > button { width: 100%; margin-top: 9px; }
+.button-secondary { background: #edf2f8; color: #203b62; border: 1px solid #cfdbeb; }
+.button-secondary:hover:not(:disabled) { background: #dfe9f5; }
+.error-message { background: #fff1f1; color: #922525; padding: 12px; border-radius: 9px; font-size: 14px; line-height: 1.5; }
+.notice { background: #fff5db; color: #795318; border-radius: 9px; padding: 12px; font-size: 14px; line-height: 1.5; }
+.password-stack { width: min(100%, 440px); }
+.password-stack .standalone { display: block; width: 100%; margin-top: 12px; }
+.dashboard-shell { min-height: 100vh; display: grid; grid-template-columns: 255px minmax(0, 1fr); }
+.sidebar { background: #183252; color: #eff5ff; padding: 26px 18px; display: flex; flex-direction: column; gap: 24px; }
+.sidebar-brand { display: flex; align-items: center; gap: 13px; }
+.sidebar-brand .brand-mark { width: 42px; height: 42px; font-size: 24px; margin: 0; background: #406da8; }
+.sidebar-brand strong { display: block; font-size: 17px; }
+.sidebar-brand small { display: block; margin-top: 4px; color: #c4d3e8; }
+.main-nav { display: grid; gap: 6px; }
+.nav-item { display: block; width: 100%; text-align: left; font-size: 14px; background: transparent; color: #edf3fd; padding: 13px 15px; }
+.nav-item:hover:not(:disabled) { background: #2b507d; }
+.nav-item.active { background: #345e91; color: white; }
+.sidebar-note { margin-top: auto; line-height: 1.5; color: #b8c9e1; font-size: 12px; }
+.dashboard-main { min-width: 0; }
+.topbar { background: white; border-bottom: 1px solid #dee5ef; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 32px; }
+.identity strong, .identity span { display: block; }
+.identity span { color: #6b7c8f; font-size: 13px; margin-top: 4px; overflow-wrap: anywhere; }
+.topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.topbar-actions button { font-size: 13px; }
+.dashboard-content { max-width: 1100px; padding: 34px 32px; margin: 0 auto; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; color: #5378a7; }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; }
+.feature-card { text-align: left; min-height: 148px; background: white; border: 1px solid #d9e2ed; padding: 20px; display: flex; flex-direction: column; gap: 10px; color: #26364d; box-shadow: 0 5px 20px rgb(22 40 65 / 4%); }
+.feature-card:hover { background: #f6faff; border-color: #7f9dbf; }
+.feature-card strong { font-size: 17px; }
+.feature-card span { font-size: 13px; font-weight: 400; line-height: 1.5; color: #63758b; }
+.feature-card small { margin-top: auto; color: #245486; font-weight: 700; }
+.placeholder-panel { max-width: 600px; background: white; border: 1px solid #dee5ef; border-radius: 15px; padding: 26px; }
+.placeholder-panel h2 { margin-top: 0; }
+.placeholder-panel p { line-height: 1.65; color: #576779; }
+@media (max-width: 820px) { .dashboard-shell { grid-template-columns: 1fr; } .sidebar { gap: 14px; padding: 15px; } .sidebar-note { display: none; } .main-nav { display: flex; flex-wrap: wrap; } .nav-item { width: auto; } .topbar { flex-wrap: wrap; } }
+@media (max-width: 480px) { .auth-card { padding: 24px; } .app-shell { padding: 15px; } .dashboard-content { padding: 24px 16px; } .topbar { padding: 14px 16px; } .topbar-actions { width: 100%; } .topbar-actions button { flex: 1; } }
+
+/* Paso 29 · Listado docente: grupos asignados y alumnado */
+.teacher-groups-panel { display: grid; gap: 24px; }
+.groups-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.groups-toolbar h2 { margin: 0; }
+.groups-toolbar button { flex-shrink: 0; }
+.groups-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.group-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 20px; text-align: left; background: white; color: #24364d; border: 2px solid #dae4ef; border-radius: 12px; }
+.group-choice:hover:not(:disabled) { background: #f5f9ff; border-color: #8aaacb; }
+.group-choice-active { border-color: #264879; background: #eef5fe; }
+.group-choice strong { font-size: 17px; }
+.group-choice span { font-size: 14px; color: #526d90; }
+.group-choice small { font-size: 13px; color: #62758c; }
+.groups-empty { background: white; border: 1px dashed #aabbd0; border-radius: 12px; padding: 20px; color: #536780; }
+.students-card { background: white; border: 1px solid #dae4ef; border-radius: 14px; padding: 22px; }
+.students-note { color: #64748b; margin: 7px 0 0; font-size: 13px; }
+.student-table-scroll { overflow-x: auto; margin-top: 18px; }
+.student-table { width: 100%; border-collapse: collapse; text-align: left; }
+.student-table th { font-size: 13px; color: #586d85; background: #f1f5fa; }
+.student-table th, .student-table td { padding: 13px 15px; border-bottom: 1px solid #e7edf5; }
+.student-table tbody tr:last-child td { border-bottom: 0; }
+.student-table .karma-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .students-card { padding: 14px; } .student-table th, .student-table td { padding: 11px 8px; } }
+
+/* Paso 30 · Ficha individual e historial del docente */
+.student-detail { display: grid; gap: 20px; }
+.student-detail-heading { background: white; padding: 22px; border: 1px solid #dae4ef; border-radius: 14px; }
+.student-detail-heading h2 { margin: 8px 0 0; font-size: 1.55rem; }
+.student-detail-block { background: white; border: 1px solid #dae4ef; border-radius: 14px; padding: 22px; min-width: 0; }
+.student-detail-block h3 { margin: 0 0 18px; font-size: 1.08rem; }
+.karma-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.karma-stat { background: #f2f6fb; border: 1px solid #e3eaf3; border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.karma-stat-primary { background: #eaf2fd; border-color: #a2c0e4; }
+.karma-stat span { color: #596f88; font-size: 13px; }
+.karma-stat strong { font-size: 1.55rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.karma-stat strong.karma-level { font-size: 1.05rem; }
+.student-detail-button { padding: 7px 11px; font-size: 13px; white-space: nowrap; }
+.history-table td { vertical-align: top; }
+.movement-observation { display: block; font-size: 12px; color: #63758b; margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.movement-cancelled { background: #f8f9fa; color: #64748b; }
+.movement-cancelled .karma-value { text-decoration: line-through; }
+.history-status-cancelled { color: #922525; font-weight: 650; }
+.history-count { font-size: 13px; color: #5a7088; }
+.history-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; font-size: 13px; color: #536780; }
+.history-pagination > div { display: flex; gap: 8px; }
+.history-pagination button { padding: 9px 12px; }
+@media (max-width: 560px) { .student-detail-heading, .student-detail-block { padding: 16px; } .history-table { min-width: 580px; } }
+
+/* Paso 31 · Registro de Karma por matrícula */
+.karma-register-form { display: grid; gap: 11px; max-width: 660px; margin-top: 18px; }
+.karma-register-form select, .karma-register-form textarea { width: 100%; background: white; color: #182334; border: 1px solid #cbd5e1; border-radius: 9px; padding: 12px 14px; font: inherit; }
+.karma-register-form textarea { resize: vertical; min-height: 80px; margin: 0; }
+.karma-register-form select:focus-visible, .karma-register-form textarea:focus-visible { outline: 3px solid #8cb8f5; outline-offset: 2px; }
+.karma-register-form > button { margin-top: 7px; }
+.karma-filter-fieldset { padding: 0; border: 0; margin: 0 0 5px; display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.karma-filter-fieldset legend { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.karma-filter-fieldset label { display: inline-flex; gap: 7px; align-items: center; font-weight: 500; cursor: pointer; }
+.karma-filter-fieldset input { width: auto; margin: 0; }
+.karma-register-preview { border-radius: 9px; border: 1px solid #d3deeb; background: #f3f7fd; padding: 12px; margin: 2px 0 6px; }
+.karma-register-success { background: #e9f7f1; color: #166247; padding: 12px; border-radius: 9px; }
+
+
+/* Paso 32 · Anulación con confirmación y motivo obligatorio */
+.karma-cancel-panel { border: 1px solid #e9b8b5; border-radius: 12px; padding: 20px; background: #fffafa; margin: 16px 0 22px; }
+.karma-cancel-panel h4 { margin: 0; font-size: 1.05rem; }
+.karma-cancel-movement { font-size: 15px; margin: 12px 0; }
+.karma-cancel-warning { background: #fff0e6; border-left: 3px solid #aa5b20; padding: 12px; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+.karma-cancel-form { display: grid; gap: 10px; margin-top: 15px; max-width: 690px; }
+.karma-cancel-form textarea { width: 100%; resize: vertical; min-height: 85px; background: white; color: #182334; border: 1px solid #cbd5e1; border-radius: 9px; padding: 12px 14px; font: inherit; }
+.karma-cancel-form textarea:focus-visible { outline: 3px solid #8cb8f5; outline-offset: 2px; }
+.karma-cancel-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 7px; }
+.karma-cancel-actions button { margin: 0; }
+.button-danger { background: #a12b35; color: white; }
+.button-danger:hover:not(:disabled) { background: #7b2029; }
+.button-danger-outline { color: #a12b35; background: #fff7f7; border: 1px solid #e5b6ba; }
+.button-danger-outline:hover:not(:disabled) { background: #fee7e7; }
+@media (max-width: 560px) {
+  .karma-cancel-panel { padding: 14px; }
+  .karma-cancel-actions { flex-direction: column; }
+  .history-table { min-width: 740px; }
+}
+
+/* Paso 33 · Registro múltiple de Karma en un mismo grupo */
+.bulk-panel { margin: 20px 0; background: #fdfefe; }
+.bulk-panel h3 { margin-bottom: 6px; }
+.bulk-form { display: grid; gap: 22px; margin-top: 18px; }
+.bulk-students-fieldset, .bulk-behaviors-fieldset { border: 1px solid #d6e0eb; border-radius: 12px; padding: 18px; min-width: 0; display: grid; gap: 12px; }
+.bulk-students-fieldset legend, .bulk-behaviors-fieldset legend { font-weight: 700; padding: 0 6px; }
+.bulk-selection-actions, .bulk-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.bulk-selection-actions button, .bulk-actions button { width: auto; margin: 0; }
+.bulk-student-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; max-height: 320px; overflow-y: auto; }
+.bulk-student-choice { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; border: 1px solid #e3eaf3; border-radius: 8px; background: white; }
+.bulk-student-choice input, .bulk-filter input { width: auto; margin: 0; flex-shrink: 0; }
+.bulk-filter { display: flex; flex-wrap: wrap; gap: 12px 18px; }
+.bulk-filter label { display: inline-flex; align-items: center; gap: 8px; }
+.bulk-behaviors-fieldset select, .bulk-observation textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #182334; padding: 11px 12px; font: inherit; }
+.bulk-observation { display: grid; gap: 10px; }
+.bulk-observation textarea { min-height: 80px; resize: vertical; }
+.bulk-observation small { color: #5b7087; }
+.bulk-confirmation { background: #eff6fd; border: 1px solid #b5cde7; border-radius: 12px; padding: 18px; }
+.bulk-confirmation h4, .bulk-result h4 { margin: 0 0 14px; font-size: 1.05rem; }
+.bulk-result { display: grid; gap: 14px; margin-top: 20px; }
+.bulk-result > button { justify-self: start; width: auto; }
+.bulk-warning { background: #fff3df; border: 1px solid #e6c88b; color: #704d16; padding: 13px; border-radius: 9px; line-height: 1.5; }
+@media (max-width: 560px) {
+  .bulk-panel { padding: 14px; }
+  .bulk-students-fieldset, .bulk-behaviors-fieldset { padding: 12px; }
+  .bulk-actions button, .bulk-selection-actions button { width: 100%; }
+}
+
+/* Registro rápido desde el listado del alumnado */
+.student-row-actions { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; }
+
+/* Respeta el atributo hidden aunque el panel tenga estilos de display */
+.student-detail [hidden] { display: none !important; }
+.group-view-tabs { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }

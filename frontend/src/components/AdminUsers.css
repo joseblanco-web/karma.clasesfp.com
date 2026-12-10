@@ -1,0 +1,49 @@
+.admin-users { display: grid; gap: 16px; min-width: 0; }
+.admin-users-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-users-header h2, .admin-users-header h3 { margin: 0; }
+.admin-users-header p { margin: 7px 0; color: #5d7088; line-height: 1.5; }
+.admin-users-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; }
+.admin-users-stats > div { display: grid; gap: 5px; background: white; border: 1px solid #d7e2ef; border-radius: 11px; padding: 16px; }
+.admin-users-stats span { font-size: 13px; color: #536e8b; }
+.admin-users-stats strong { font-size: 1.65rem; font-variant-numeric: tabular-nums; }
+.admin-users-note { margin: 0; font-size: 13px; color: #556c86; }
+.admin-users-filters { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; padding: 14px; background: white; border: 1px solid #d9e2ed; border-radius: 11px; }
+.admin-users-filters label { font-size: 13px; }
+.admin-users-filters input, .admin-users-filters select { padding: 9px 10px; background: white; color: #20334b; border: 1px solid #c5d2e0; border-radius: 7px; font: inherit; max-width: 100%; }
+.admin-users-filters input { flex: 1; min-width: 190px; margin: 0; }
+.admin-users-table-scroll { overflow-x: auto; border: 1px solid #d9e2ed; background: white; border-radius: 12px; }
+.admin-users-table { border-collapse: collapse; width: 100%; text-align: left; min-width: 850px; }
+.admin-users-table th, .admin-users-table td { border-bottom: 1px solid #e4eaf2; padding: 12px; vertical-align: middle; }
+.admin-users-table th { background: #f1f5fa; font-size: 13px; color: #4d6580; }
+.admin-users-table td { font-size: 14px; }
+.admin-users-table td small { display: block; font-size: 12px; color: #5c718b; margin-top: 4px; overflow-wrap: anywhere; }
+.admin-users-table tbody tr:last-child td { border-bottom: 0; }
+.admin-users-table button { padding: 8px 10px; white-space: nowrap; font-size: 12px; }
+.admin-users-detail { border: 1px solid #cbdcee; background: white; padding: 22px; border-radius: 12px; }
+.admin-users-detail dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 14px; margin-bottom: 0; }
+.admin-users-detail dt { color: #5a7189; font-size: 12px; margin-bottom: 6px; }
+.admin-users-detail dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .admin-users-filters { align-items: stretch; flex-direction: column; } .admin-users-filters input, .admin-users-filters select { width: 100%; } }
+
+/* Paso 34.3 · Formularios de administración de usuarios */
+.admin-editor { background: white; border: 1px solid #a5bfda; padding: 22px; border-radius: 12px; display: grid; gap: 18px; }
+.admin-editor h3 { margin: 0; }
+.admin-editor-form { display: grid; gap: 13px; max-width: 700px; }
+.admin-editor-field { display: grid; gap: 7px; }
+.admin-editor-field label { font-size: 13px; font-weight: 650; }
+.admin-editor-field input, .admin-editor-field select { width: 100%; margin: 0; padding: 11px; border: 1px solid #bfcedf; border-radius: 8px; background: white; color: #21344d; font: inherit; }
+.admin-editor-checkbox { display: flex; gap: 12px; align-items: center; }
+.admin-editor-checkbox input { width: auto; margin: 0; }
+.admin-editor-actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+.admin-editor-form .admin-editor-actions > button { width: auto; margin: 0; }
+.admin-users-details-actions { margin-top: 20px; }
+.admin-editor-warning { padding: 12px; border-radius: 8px; background: #fff4de; color: #674611; line-height: 1.55; }
+.admin-editor-secret { display: grid; gap: 12px; padding: 14px; background: #f4f7fc; border-radius: 10px; }
+.admin-editor-secret output { font-family: ui-monospace, monospace; font-size: 1.05rem; padding: 12px; background: #fff; overflow-wrap: anywhere; border: 1px solid #d4e0ef; border-radius: 8px; }
+@media (max-width: 520px) { .admin-editor { padding: 14px; } .admin-editor-actions > button { flex: 1 1 auto; } }
+
+/* Paso 34.4 · Contraseña y confirmación juntas en el formulario */
+.admin-password-group { border: 1px solid #cbd8e7; border-radius: 10px; padding: 14px; min-width: 0; }
+.admin-password-group legend { padding: 0 7px; color: #345277; font-weight: 700; }
+.admin-password-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 650px) { .admin-password-grid { grid-template-columns: 1fr; } }

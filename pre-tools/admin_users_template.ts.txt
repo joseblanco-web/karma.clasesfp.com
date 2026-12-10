@@ -1,0 +1,29 @@
+import { api } from './client'
+import { ApiRequestError } from './auth'
+
+// El instalador sustituye el marcador por la ruta de usuarios de OpenAPI.
+const USERS_ROUTE = __USERS_ROUTE__ as const
+
+function errorMessage(value: unknown, fallback: string): string {
+  if (typeof value !== 'object' || value === null) return fallback
+  if ('error' in value) {
+    const error = value.error
+    if (typeof error === 'object' && error !== null &&
+        'message' in error && typeof error.message === 'string') {
+      return error.message
+    }
+  }
+  if ('detail' in value && typeof value.detail === 'string') return value.detail
+  return fallback
+}
+
+export async function getAdminUsers() {
+  const { data, error, response } = await api.GET(USERS_ROUTE)
+  if (!response.ok || !data) {
+    throw new ApiRequestError(
+      errorMessage(error, 'No s’ha pogut carregar la relació d’usuaris.'),
+      response.status,
+    )
+  }
+  return data
+}

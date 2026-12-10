@@ -1,0 +1,69 @@
+.student-karma { max-width: 1050px; display: grid; gap: 1.25rem; }
+.student-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.student-heading h2 { margin: 0 0 .35rem; }
+.student-heading p { margin: 0; color: var(--muted, #64748b); }
+.student-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
+.student-tile, .student-panel { border: 1px solid #dbe4ed; border-radius: 14px; padding: 1.2rem; background: #fff; }
+.student-tile { display: flex; flex-direction: column; gap: .45rem; }
+.student-tile > span, .student-tile > small { color: #526277; }
+.student-tile strong { font-size: clamp(1.2rem, 2vw, 1.75rem); overflow-wrap: anywhere; }
+.student-tile.student-main-score strong { font-size: clamp(2.2rem, 4vw, 3.5rem); font-variant-numeric: tabular-nums; }
+.student-panel h3 { margin: 0 0 .75rem; }
+.student-panel p { overflow-wrap: anywhere; }
+.student-panel progress { width: 100%; height: 1.2rem; accent-color: #157e6e; }
+.student-muted { color: #526277; font-size: .94rem; }
+.student-notice { border: 1px solid #dbe4ed; padding: 1rem; border-radius: 10px; background: #f8fafc; }
+.student-table-wrap { max-width: 100%; overflow-x: auto; margin-bottom: 1rem; }
+.student-table-wrap table { width: 100%; border-collapse: collapse; min-width: 520px; }
+.student-table-wrap th, .student-table-wrap td { padding: .65rem .75rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.student-table-wrap th { background: #f8fafc; }
+.student-number { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+.student-cancelled { opacity: .72; }
+.student-cancelled td:nth-child(2) { text-decoration: line-through; }
+.student-evolution svg { width: 100%; max-height: 210px; color: #157e6e; }
+@media (max-width: 540px) { .student-tile, .student-panel { padding: .9rem; } }
+
+/* Inicio gamificado del alumnado. La presentación usa las puntuaciones reales. */
+.student-game-home { display: grid; gap: 1rem; }
+.student-game-hero { background: linear-gradient(125deg, #18335c, #245ca0); color: #fff; border-radius: 20px; padding: clamp(1.25rem, 3vw, 2.1rem); box-shadow: 0 12px 30px rgba(24, 51, 92, .16); }
+.student-game-hero-top { display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+.student-game-kicker { margin: 0 0 .55rem; letter-spacing: .14em; font-size: .78rem; font-weight: 800; color: #d7e7ff; }
+.student-game-hero h3 { font-size: clamp(1.65rem, 3vw, 2.5rem); margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.student-game-level { margin: 0; color: #e0edff; font-size: 1.1rem; font-weight: 650; }
+.student-game-points { display: grid; gap: .05rem; text-align: center; min-width: 140px; padding: .85rem 1.5rem; border-radius: 17px; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28); }
+.student-game-points span, .student-game-points small { color: #f0f5ff; }
+.student-game-points strong { font-size: clamp(2.6rem, 5vw, 4rem); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.student-game-progress { margin-top: 1.5rem; padding-top: 1.15rem; border-top: 1px solid rgba(255,255,255,.23); }
+.student-game-progress-heading { display: flex; gap: .6rem; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
+.student-game-progress-heading span { color: #e0edff; font-size: .92rem; }
+.student-game-progress progress { display: block; width: 100%; height: 16px; accent-color: #6ee7b7; margin-top: .85rem; }
+.student-game-progress p, .student-game-message { margin-bottom: 0; color: #e0edff; font-size: .95rem; }
+.student-game-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.student-game-card { display: flex; gap: 1rem; align-items: flex-start; background: #fff; padding: 1.25rem; border: 1px solid #dbe4ed; border-radius: 16px; min-width: 0; }
+.student-game-card > div { min-width: 0; flex: 1; }
+.student-game-icon { display: inline-grid; place-items: center; background: #edf4ff; width: 48px; height: 48px; border-radius: 14px; font-size: 1.6rem; flex-shrink: 0; }
+.student-game-card h3 { margin: 0 0 .4rem; color: #445a79; font-size: .95rem; }
+.student-game-card p { margin: 0 0 .35rem; font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 750; overflow-wrap: anywhere; }
+.student-game-card small { display: block; color: #526277; line-height: 1.5; }
+.student-game-card button { margin-top: .8rem; }
+.student-game-hint { color: #526277; padding: .25rem .2rem; }
+@media (max-width: 650px) { .student-game-cards { grid-template-columns: 1fr; } .student-game-points { flex: 1; } }
+
+/* Historial personal con indicadores de progreso y lectura rápida. */
+.student-history-heading h3 { margin-bottom: .3rem; }
+.student-history-heading p { margin: 0 0 .9rem; }
+.student-history-stats { display: flex; gap: .65rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.student-history-stats span { display: inline-flex; align-items: center; padding: .4rem .75rem; background: #f1f5f9; border-radius: 999px; font-size: .88rem; font-weight: 650; color: #334155; }
+.student-history-stats .student-history-positive { background: #e5f7ed; color: #166534; }
+.student-history-stats .student-history-negative { background: #fff1e7; color: #9a3412; }
+.student-row-positive { background: #f4fcf7; }
+.student-row-negative { background: #fffaf5; }
+.student-behavior-symbol { color: #64748b; margin-right: .55rem; font-weight: 800; }
+.student-row-positive .student-behavior-symbol { color: #15803d; }
+.student-row-negative .student-behavior-symbol { color: #c2410c; }
+.student-point-positive, .student-point-negative, .student-point-cancelled { display: inline-block; border-radius: 8px; padding: .25rem .55rem; }
+.student-point-positive { color: #166534; background: #dcfce7; }
+.student-point-negative { color: #9a3412; background: #ffedd5; }
+.student-point-cancelled { color: #64748b; background: #e2e8f0; text-decoration: line-through; }
+.student-cancelled td:nth-child(2) { text-decoration: none; }
+.student-cancelled td:nth-child(2) .student-behavior-symbol { opacity: .65; }

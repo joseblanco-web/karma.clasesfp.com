@@ -1,0 +1,29 @@
+.admin-catalogs { display: grid; gap: 17px; min-width: 0; }
+.catalog-top,.catalog-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.catalog-top h2,.catalog-top h3,.catalog-editor h3 { margin: 0 0 5px; }
+.catalog-top p,.catalog-hint { color: #596d83; font-size: 13px; margin: 0; }
+.catalog-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.catalog-tabs button { padding: 9px 15px; }
+.catalog-tab-active { background: #244c7d; color: #fff; }
+.catalog-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid #dce5ef; border-radius: 10px; background: white; padding: 14px; }
+.catalog-filters input { flex: 1; min-width: 180px; }
+.catalog-filters input,.catalog-filters select,.catalog-field input,.catalog-field select,.catalog-field textarea { background: white; color: #24364d; border: 1px solid #c6d3e2; border-radius: 8px; padding: 10px 12px; font: inherit; }
+.catalog-table-wrap { overflow-x: auto; border: 1px solid #dce5ef; border-radius: 12px; background: white; }
+.catalog-table { width: 100%; min-width: 670px; border-collapse: collapse; text-align: left; }
+.catalog-table th,.catalog-table td { padding: 12px; font-size: 14px; border-bottom: 1px solid #e9eef5; vertical-align: middle; }
+.catalog-table th { background: #f0f5fb; font-size: 13px; color: #526b85; }
+.catalog-table tbody tr:last-child td { border-bottom: 0; }
+.catalog-actions { justify-content: flex-start; gap: 7px; }
+.catalog-actions button { font-size: 13px; padding: 9px 12px; }
+.catalog-editor,.catalog-confirm { background: white; border: 1px solid #bfd4eb; border-radius: 12px; padding: 22px; }
+.catalog-confirm { background: #fff8ee; border-color: #efd0a7; }
+.catalog-form { display: grid; gap: 15px; margin-top: 14px; }
+.catalog-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+.catalog-field { display: grid; gap: 7px; min-width: 0; }
+.catalog-field input,.catalog-field select,.catalog-field textarea { width: 100%; min-width: 0; }
+.catalog-field small { font-size: 12px; color: #586b7f; }
+.catalog-check { display: flex; align-items: center; gap: 8px; }
+.catalog-check input { margin: 0; }
+.catalog-notice { background: #e6f4ec; color: #145c3e; border-radius: 9px; padding: 12px; }
+.catalog-form .catalog-actions { justify-content: flex-end; }
+@media (max-width: 630px) { .catalog-form-grid { grid-template-columns: 1fr; } .catalog-editor { padding: 14px; } }

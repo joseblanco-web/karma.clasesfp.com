@@ -1,0 +1,18 @@
+.admin-system { display: grid; gap: 20px; min-width: 0; }
+.system-title { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.system-title h2 { margin: 0 0 4px; }
+.system-title p,.system-muted,.system-field small,.system-readonly small { color: #5c7188; font-size: 13px; line-height: 1.55; }
+.system-card { background: white; border: 1px solid #d7e2ee; padding: 22px; border-radius: 14px; }
+.system-card h3 { margin: 0 0 15px; }
+.system-readonly { background: #f3f7fc; padding: 15px; border: 1px solid #e0eaf5; border-radius: 10px; display: grid; gap: 7px; margin-bottom: 22px; }
+.system-readonly span { font-size: 21px; font-weight: 700; }
+.system-form { display: grid; gap: 18px; max-width: 660px; }
+.system-field { display: grid; gap: 8px; }
+.system-field label { font-weight: 600; }
+.system-field input,.system-field select { width: 100%; max-width: 500px; padding: 11px 13px; border: 1px solid #c1cedf; border-radius: 9px; background: white; color: #182334; font: inherit; }
+.system-form > button { justify-self: start; }
+.system-confirm { border: 1px solid #efd4a1; background: #fff8eb; border-radius: 11px; padding: 17px; margin-top: 18px; }
+.system-confirm h4 { margin: 0 0 12px; }
+.system-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.system-notice { background: #e8f7ef; color: #176243; border-radius: 10px; padding: 12px 15px; }
+@media (max-width: 580px) { .system-card { padding: 16px; } }

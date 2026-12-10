@@ -1,0 +1,19 @@
+.student-alias-dialog {
+  width: min(92vw, 460px);
+  max-height: min(86vh, 680px);
+  padding: 1.5rem;
+  border: 1px solid #dbe4ed;
+  border-radius: 16px;
+  box-shadow: 0 20px 64px #0f172a55;
+  background: #fff;
+  color: #172b40;
+}
+.student-alias-dialog::backdrop { background: rgb(15 23 42 / 60%); }
+.student-alias-dialog form { display: grid; gap: .9rem; }
+.student-alias-dialog h2 { margin: 0; }
+.student-alias-dialog p { margin: 0; line-height: 1.5; }
+.student-alias-dialog label { font-weight: 700; }
+.student-alias-dialog input { width: 100%; box-sizing: border-box; border: 1px solid #9caabd; border-radius: 8px; padding: .7rem; font: inherit; }
+.student-alias-dialog input:focus-visible { outline: 3px solid #157e6e; outline-offset: 2px; }
+.student-alias-dialog small { color: #526277; }
+.student-alias-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .4rem; }

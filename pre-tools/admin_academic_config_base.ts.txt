@@ -1,0 +1,29 @@
+/** Tipos y estructura de la configuración académica que completa install_admin_academic.py. */
+export type AcademicEntityKey = 'groups' | 'students' | 'enrollments' | 'assignments'
+export type AcademicField = {
+  name: string
+  label: string
+  kind: 'text' | 'number' | 'boolean' | 'select'
+  required: boolean
+  options?: string[]
+  minLength?: number
+  maxLength?: number
+  minimum?: number
+  maximum?: number
+  pattern?: string
+  nullable?: boolean
+}
+export type AcademicAction = {
+  method: 'POST' | 'PATCH' | 'PUT'
+  path: string
+  fields: AcademicField[]
+  required: string[]
+}
+export type AcademicEntity = {
+  name: string
+  listPath: string | null
+  create?: AcademicAction
+  edit?: AcademicAction
+  canSetActive?: boolean
+}
+export const academicEntities: Record<AcademicEntityKey, AcademicEntity> = /*__ACADEMIC_CONFIG__*/

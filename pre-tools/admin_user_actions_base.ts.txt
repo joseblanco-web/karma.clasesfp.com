@@ -1,0 +1,69 @@
+/** Modelo de acciones y campos de usuario que completa install_admin_user_mutations.py. */
+export type ActionName = 'create' | 'edit' | 'activate' | 'deactivate' | 'reset'
+export type FieldSpec = {
+  name: string
+  label: string
+  kind: 'text' | 'email' | 'password' | 'boolean' | 'select'
+  required: boolean
+  minLength?: number
+  maxLength?: number
+  options?: string[]
+}
+export type ActionSpec = {
+  method: 'POST' | 'PATCH' | 'PUT'
+  path: string
+  fields: FieldSpec[]
+  required: string[]
+  fixed?: Record<string, string | number | boolean>
+  bodyRequired: boolean
+}
+export const adminUserActions: Partial<Record<ActionName, ActionSpec>> = /*__GENERATED_ACTIONS__*/
+
+function extractError(value: unknown, fallback: string): string {
+  if (typeof value !== 'object' || value === null) return fallback
+  if ('error' in value && value.error !== null && typeof value.error === 'object' &&
+    'message' in value.error && typeof value.error.message === 'string') {
+    return value.error.message
+  }
+  if ('detail' in value) {
+    if (typeof value.detail === 'string') return value.detail
+    if (Array.isArray(value.detail)) {
+      return value.detail
+        .map((e: unknown) => e !== null && typeof e === 'object' && 'msg' in e ? String(e.msg) : '')
+        .filter(Boolean).join('; ') || fallback
+    }
+  }
+  return fallback
+}
+
+export async function submitAdminUserAction(
+  action: ActionSpec,
+  userId: number | null,
+  body: Record<string, unknown>,
+): Promise<unknown> {
+  if (!action.path.startsWith('/api/admin/users')) {
+    throw new Error('Ruta administrativa no admesa.')
+  }
+  const hasParam = /\{[^{}]+\}/.test(action.path)
+  if (hasParam && (userId === null || !Number.isSafeInteger(userId) || userId < 1)) {
+    throw new Error('Identificador de compte no vàlid.')
+  }
+  const path = action.path.replace(/\{[^{}]+\}/g, String(userId))
+  if (/\{[^{}]+\}/.test(path)) throw new Error('Ruta incompleta.')
+
+  const response = await fetch(path, {
+    method: action.method,
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Karma-Request': '1',
+    },
+    body: action.bodyRequired ? JSON.stringify(body) : undefined,
+  })
+  const contentType = response.headers.get('content-type') ?? ''
+  const value: unknown = contentType.includes('application/json')
+    ? await response.json()
+    : null
+  if (!response.ok) throw new Error(extractError(value, `Operació no completada (HTTP ${response.status}).`))
+  return value
+}
