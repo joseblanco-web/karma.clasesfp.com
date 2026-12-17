@@ -1,6 +1,6 @@
 # Karma TFG — Despliegue a partir del código
 
-Guía para ejecutar la aplicación en local con Linux o WSL. Necesitas Bash,
+Guía para ejecutar la aplicación en local con Ubuntu 24.04 LTS (nativo o WSL). Necesitas Bash,
 Python 3.12 con `venv` y Node.js 22.12 o posterior con npm.
 
 ## Primera instalación
@@ -8,7 +8,7 @@ Python 3.12 con `venv` y Node.js 22.12 o posterior con npm.
 Entra en la carpeta del proyecto que has clonado o descomprimido y ejecuta:
 
 ```bash
-bash instalar.sh
+bash instalar.sh --sin-demo
 ```
 
 El instalador descarga las dependencias, crea un `backend/.env` privado si

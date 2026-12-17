@@ -38,7 +38,7 @@ Antes de iniciar los servicios, se debe disponer de:
 | Gestión de procesos | `nohup`, `setsid` (paquete `util-linux`), `awk`, `kill` y otras utilidades estándar de Linux. |
 | Comprobaciones HTTP | `curl`, opcional. |
 
-Para preparar una instalación nueva, consultar `DEPLOY.md` y ejecutar `bash instalar.sh` una vez instalados los requisitos del sistema operativo. `desarrollo.sh` comprueba la presencia de determinados archivos y ejecutables, pero no instala dependencias, no crea la configuración, no aplica migraciones ni valida por sí mismo el esquema SQLite.
+Para preparar una instalación nueva, consultar `DEPLOY.md` y ejecutar `bash instalar.sh --sin-demo` en Ubuntu 24.04 LTS. `desarrollo.sh` comprueba la presencia de determinados archivos y ejecutables, pero no instala dependencias, no crea la configuración, no aplica migraciones ni valida por sí mismo el esquema SQLite.
 
 No es necesario activar manualmente el entorno virtual Python. El script utiliza directamente `backend/.venv/bin/python`. Si npm no está disponible en `PATH`, intenta cargar NVM desde `$NVM_DIR/nvm.sh` (por defecto, `$HOME/.nvm/nvm.sh`) y seleccionar su versión predeterminada.
 
