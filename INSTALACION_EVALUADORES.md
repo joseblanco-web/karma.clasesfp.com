@@ -1,6 +1,6 @@
 # Karma FPGB — Instalación para el equipo de evaluación
 
-> **Versión de trabajo:** procedimiento previsto para el instalador unificado. No publicar como guía definitiva hasta implementar, fusionar y validar los cambios en una WSL limpia. La instalación anterior mediante tres scripts sí se ha probado satisfactoriamente.
+> **Versión de trabajo:** procedimiento previsto para el instalador unificado. No publicar como guía definitiva hasta fusionar y validar los cambios en una WSL limpia. La instalación anterior mediante tres scripts sí se ha probado satisfactoriamente.
 
 ## 1. Requisitos
 
@@ -107,4 +107,6 @@ karma-fpgb/
 
 ## 7. Alcance de la validación
 
-Se ha comunicado el éxito de la instalación anterior en WSL, el acceso administrativo, el cambio de contraseña y la carga de demostración. Quedan pendientes la implementación del instalador unificado, su publicación, una instalación limpia completa, la protección frente a una segunda ejecución y las pruebas funcionales de profesor y estudiante. Registrar la revisión Git exacta y conservar las evidencias sin publicar credenciales, archivos `.env`, bases privadas ni copias de seguridad.
+Se ha comunicado el éxito de la instalación anterior en WSL, el acceso administrativo, el cambio de contraseña y la carga de demostración. Quedan pendientes la publicación del instalador unificado, una instalación limpia completa, la protección frente a una segunda ejecución y las pruebas funcionales de profesor y estudiante. Registrar la revisión Git exacta y conservar las evidencias sin publicar credenciales, archivos `.env`, bases privadas ni copias de seguridad.
+
+Para validar antes de fusionar, descargar el instalador de la rama y ejecutar `bash instalar.sh --rama refactor/instalacion-unificada` en una WSL limpia. Desde una copia existente, utilizar `bash instalar.sh --sin-demo` para conservar los datos. La actualización general de Ubuntu se realiza únicamente al clonar.
