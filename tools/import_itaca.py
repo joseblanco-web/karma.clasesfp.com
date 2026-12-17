@@ -157,13 +157,13 @@ def utc_string(value):
     return value.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
 
 
-def plan(db, items, teacher_id):
+def plan(db, items, teacher_id, demo=False):
     errors = []
     prepared = []
     teacher = db.execute('SELECT id, role, is_active, must_change_password FROM user WHERE id=?',
                          (teacher_id,)).fetchone()
-    if not teacher or teacher['role'] != 'TEACHER' or not teacher['is_active'] or teacher['must_change_password']:
-        errors.append('El profesor responsable debe tener el rol TEACHER, estar activo y haber completado el cambio de contraseña')
+    if not teacher or teacher['role'] != 'TEACHER' or not teacher['is_active'] or (teacher['must_change_password'] and not demo):
+        errors.append('El profesor responsable debe tener el rol TEACHER, estar activo y haber completado el cambio de contraseña (salvo carga --demo)')
     behaviors = db.execute('SELECT id, name, type, points, is_active FROM karma_behavior').fetchall()
     lookup = {}
     for b in behaviors:
@@ -227,6 +227,7 @@ def main():
     parser.add_argument('--file', type=Path, required=True, help='Archivo Excel .xlsx exportado de ITACA')
     parser.add_argument('--database', type=Path, required=True, help='Ruta explícita de la BD SQLite')
     parser.add_argument('--teacher-id', type=int, required=True, help='ID de usuario del profesor responsable')
+    parser.add_argument('--demo', action='store_true', help='Carga histórica de demostración: admite un profesor activo pendiente de cambiar su contraseña, sin modificar la cuenta')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--dry-run', action='store_true', help='Vista previa (por defecto)')
     mode.add_argument('--execute', action='store_true', help='Registrar movimientos')
@@ -244,7 +245,7 @@ def main():
         if args.execute:
             db.execute('BEGIN IMMEDIATE')
         try:
-            prepared, validation_errors, missing = plan(db, items, args.teacher_id)
+            prepared, validation_errors, missing = plan(db, items, args.teacher_id, demo=args.demo)
             errors = parse_errors + validation_errors
             print(f'Candidatos nuevos: {len(prepared)} | ya importados: '
                 f"{sum(x['status']=='already_imported' for x in items)} | errores: {len(errors)}")
