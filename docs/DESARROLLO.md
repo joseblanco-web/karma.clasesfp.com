@@ -8,7 +8,7 @@ El script complementa a `instalar.sh` y `arrancar.sh`; no sustituye el procedimi
 
 ## 2. Ubicación y requisitos previos
 
-Situar `desarrollo.sh` en el directorio raíz del repositorio, junto a `instalar.sh` y `arrancar.sh`.
+El [script de desarrollo](../desarrollo.sh) está en el directorio raíz del repositorio, junto a `instalar.sh` y `arrancar.sh`.
 
 ```text
 karma-fpgb/
@@ -22,7 +22,9 @@ karma-fpgb/
 ├── instalar.sh
 ├── arrancar.sh
 ├── desarrollo.sh
-└── DESARROLLO.md
+├── README.md
+└── docs/
+    └── DESARROLLO.md
 ```
 
 Antes de iniciar los servicios, se debe disponer de:
@@ -38,7 +40,7 @@ Antes de iniciar los servicios, se debe disponer de:
 | Gestión de procesos | `nohup`, `setsid` (paquete `util-linux`), `awk`, `kill` y otras utilidades estándar de Linux. |
 | Comprobaciones HTTP | `curl`, opcional. |
 
-Para preparar una instalación nueva, consultar `DEPLOY.md` y ejecutar `bash instalar.sh --sin-demo` en Ubuntu 24.04 LTS. `desarrollo.sh` comprueba la presencia de determinados archivos y ejecutables, pero no instala dependencias, no crea la configuración, no aplica migraciones ni valida por sí mismo el esquema SQLite.
+Para preparar una instalación nueva, consultar la [guía de despliegue](DEPLOY.md) y ejecutar `bash instalar.sh --sin-demo` en Ubuntu 24.04 LTS. `desarrollo.sh` comprueba la presencia de determinados archivos y ejecutables, pero no instala dependencias, no crea la configuración, no aplica migraciones ni valida por sí mismo el esquema SQLite.
 
 No es necesario activar manualmente el entorno virtual Python. El script utiliza directamente `backend/.venv/bin/python`. Si npm no está disponible en `PATH`, intenta cargar NVM desde `$NVM_DIR/nvm.sh` (por defecto, `$HOME/.nvm/nvm.sh`) y seleccionar su versión predeterminada.
 
@@ -48,7 +50,6 @@ Desde el directorio raíz del proyecto:
 
 ```bash
 cd ~/karma-fpgb
-chmod +x desarrollo.sh
 bash -n desarrollo.sh
 ```
 
@@ -164,12 +165,7 @@ El script no realiza por sí mismo copias de seguridad, importaciones ni operaci
 
 ## 6. Control de versiones
 
-Incorporar `desarrollo.sh` y este documento al repositorio Git. Añadir la siguiente regla a `.gitignore` si todavía no existe:
-
-```gitignore
-# Procesos y registros del entorno de desarrollo
-.dev-runtime/
-```
+La regla `/.dev-runtime/` de `.gitignore` excluye los archivos locales de ejecución.
 
 Comprobar la exclusión de los archivos generados:
 
@@ -177,17 +173,7 @@ Comprobar la exclusión de los archivos generados:
 git check-ignore -v .dev-runtime/backend.log
 ```
 
-Una vez realizadas las pruebas locales, incorporar los archivos a la rama `develop`:
-
-```bash
-git switch develop
-git add desarrollo.sh DESARROLLO.md .gitignore
-git diff --cached --check
-git commit -m "Añade gestión de servicios de desarrollo en segundo plano"
-git push origin develop
-```
-
-No publicar los PID, registros de ejecución, secretos de sesión ni archivos de configuración privada.
+Mantener fuera de Git los PID, registros de ejecución, secretos de sesión y archivos de configuración privada.
 
 ## 7. Diferencias respecto a los scripts existentes
 
@@ -228,7 +214,7 @@ Limitaciones de la implementación actual:
 
 La documentación se ha elaborado a partir del contenido de `desarrollo.sh`. La revisión de la sintaxis y del funcionamiento interno no equivale a una prueba real de los servicios de Karma FPGB en Ubuntu WSL.
 
-Registrar los resultados de las siguientes pruebas en el nuevo entorno antes de incorporar el script a la rama principal:
+Registrar los resultados de las siguientes pruebas en cada entorno nuevo:
 
 - [ ] Ejecutar `bash -n desarrollo.sh`.
 - [ ] Ejecutar `./desarrollo.sh start` y comprobar que el terminal queda libre.

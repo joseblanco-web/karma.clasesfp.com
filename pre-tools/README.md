@@ -1,6 +1,6 @@
 # Herramientas de desarrollo de Karma FPGB
 
-Esta carpeta reúne utilidades de etapas anteriores del proyecto. Los números de los nombres identifican la revisión para la que se escribieron. Para instalar y arrancar la aplicación actual, véase la [guía de despliegue](../DEPLOY.md).
+Esta carpeta reúne utilidades de etapas anteriores del proyecto. Los números de los nombres identifican la revisión para la que se escribieron. Para instalar y arrancar la aplicación actual, véase la [guía de despliegue](../README.md).
 
 Los instaladores buscan fragmentos concretos de Python o TypeScript y escriben en el árbol de trabajo. Varios aún buscan sus plantillas o un instalador auxiliar en `tools/`, aunque las copias de este catálogo están en `pre-tools/`. El instalador 37.3 requiere además un paquete externo con `patch/manifest.json` y `patch/files/`.
 
