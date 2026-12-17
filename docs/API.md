@@ -4,7 +4,7 @@ La API REST conecta la interfaz de aula con el backend FastAPI. Centraliza las s
 
 ## Consulta en local
 
-Con Uvicorn en el puerto 8000, [Swagger UI](http://127.0.0.1:8000/docs) permite consultar y ejecutar operaciones. [ReDoc](http://127.0.0.1:8000/redoc) presenta la referencia para lectura. Cada operación indica su método, parámetros, cuerpo y respuestas. El [esquema servido por FastAPI](http://127.0.0.1:8000/openapi.json) también está [versionado en el repositorio](backend/openapi.json).
+Con Uvicorn en el puerto 8000, [Swagger UI](http://127.0.0.1:8000/docs) permite consultar y ejecutar operaciones. [ReDoc](http://127.0.0.1:8000/redoc) presenta la referencia para lectura. Cada operación indica su método, parámetros, cuerpo y respuestas. El [esquema servido por FastAPI](http://127.0.0.1:8000/openapi.json) también está [versionado en el repositorio](../backend/openapi.json).
 
 La interfaz React se abre en el puerto 5173. Vite reenvía las peticiones que empiezan por `/api` al puerto 8000. Se puede comprobar tanto el acceso directo como el recorrido desde el frontend con estas consultas de solo lectura.
 

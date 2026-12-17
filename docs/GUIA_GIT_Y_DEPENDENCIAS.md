@@ -130,7 +130,7 @@ Si la rama local ya existe, utilizar `git switch` sin `--track`. Los nombres de 
 | `git add backend/requirements.txt` | Preparar el archivo de dependencias. |
 | `git add backend/openapi.json frontend/src/api/schema.d.ts` | Preparar los contratos de la API. |
 | `git add -- tools/RESETKARMA.sh` | Preparar el script de reinicialización. |
-| `git add -- API.md TRADUCCIONES.md` | Preparar los archivos de documentación. |
+| `git add -- docs/API.md docs/TRADUCCIONES.md` | Preparar los archivos de documentación. |
 | `git add -u` | Preparar modificaciones y eliminaciones de archivos ya versionados; no añade archivos nuevos. |
 | `git push origin develop` | Publicar la rama local `develop` en `origin`. |
 | `git push origin datos-iniciales` | Publicar la rama local indicada. |
@@ -141,7 +141,7 @@ Ejemplo histórico de registro y publicación:
 git status --short --branch
 git diff --stat
 git add -u
-git add -- API.md TRADUCCIONES.md
+git add -- docs/API.md docs/TRADUCCIONES.md
 git diff --cached --stat
 git commit -m "Traduce la aplicación al castellano y documenta la API"
 git push origin develop
@@ -222,25 +222,9 @@ Exportación completa del contenido versionado de `develop`:
 git archive --format=zip --output="$HOME/karma-fpgb-develop.zip" develop
 ```
 
-Paquete selectivo de pruebas:
+Para revisar la versión de distribución, sustituye `develop` por `origin/main` y elige otro nombre de salida tras actualizar la referencia con `git fetch origin`.
 
-```bash
-git archive --format=zip --prefix=karma-fpgb/ \
-  -o karma-fpgb-prueba.zip develop \
-  backend frontend instalar.sh arrancar.sh DEPLOY.md
-```
-
-Paquete selectivo de distribución:
-
-```bash
-git archive --format=zip --prefix=karma-fpgb/ \
-  -o karma-fpgb.zip origin/main \
-  backend frontend instalar.sh arrancar.sh DEPLOY.md
-```
-
-`--format=zip` establece el formato, `--prefix` añade el directorio raíz y `-o`/`--output` selecciona el archivo de salida. Las rutas finales limitan el contenido exportado. Actualizar previamente la referencia remota con `git fetch origin`.
-
-`git archive` no contiene el historial Git ni los cambios sin confirmar. Puede incluir información sensible si está versionada. Revisar siempre el ZIP antes de distribuirlo. Esta guía no se incluye en el paquete selectivo anterior salvo que se añada expresamente `GUIA_GIT_Y_DEPENDENCIAS.md` a sus rutas.
+El archivo contiene los ficheros versionados de la revisión elegida. Revisa su contenido antes de distribuirlo. Quedan fuera el historial Git y los cambios sin confirmar. Para instalar, utiliza una copia Git como explica la [guía de despliegue](DEPLOY.md).
 
 ### 1.12. Inventario histórico de operaciones específicas por rama
 
@@ -436,59 +420,7 @@ La exposición de Vite en la red debe limitarse a entornos de desarrollo autoriz
 
 ## 3. Instalación desde cero
 
-Los comandos de esta sección son complementarios: no aparecen como tales en el historial analizado. No sustituyen las instrucciones de `DEPLOY.md` ni el procedimiento oficial de `instalar.sh`.
-
-### 3.1. Herramientas básicas
-
-```bash
-sudo apt update
-sudo apt install git python3 python3-venv python3-pip
-```
-
-Instalar Node.js y npm en versiones compatibles con el frontend. Consultar los requisitos del proyecto antes de seleccionar las versiones; el historial no permite determinar las versiones exactas utilizadas.
-
-### 3.2. Obtención del repositorio
-
-```bash
-cd ~
-git clone https://github.com/joseblanco-web/karma-fpgb.git
-cd karma-fpgb
-```
-
-El acceso depende de la visibilidad y permisos del repositorio. Seleccionar la rama apropiada para desarrollo o distribución.
-
-### 3.3. Dependencias del backend
-
-```bash
-cd ~/karma-fpgb/backend
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip check
-```
-
-La actualización de pip mediante `python -m pip install --upgrade pip` es opcional, siempre que resulte compatible con el entorno. Utilizar `deactivate` para salir del entorno virtual.
-
-### 3.4. Dependencias del frontend
-
-```bash
-cd ~/karma-fpgb/frontend
-npm ci
-npm run build
-npm run lint
-```
-
-### 3.5. Registro de versiones de herramientas
-
-```bash
-git --version
-python3 --version
-python -m pip --version
-node --version
-npm --version
-```
-
-Ejecutar la comprobación de pip con el entorno virtual activo para identificar la instalación correspondiente. Registrar las versiones utilizadas en las pruebas de reproducibilidad.
+Sigue el [procedimiento de evaluación](../README.md) para una instalación con datos de ejemplo. Si ya tienes un clon, consulta el [despliegue local](DEPLOY.md). El instalador registra las versiones y la revisión Git en `03_versiones.txt` dentro del directorio de evidencias.
 
 ## 4. Procedimientos de mantenimiento
 
@@ -566,7 +498,7 @@ Comprobar adicionalmente que la Pull Request se ha fusionado en la rama de desti
 - [ ] Ejecutar las pruebas del backend y las comprobaciones del frontend.
 - [ ] Generar el ZIP desde la referencia de distribución (véase §1.11).
 - [ ] Revisar que no se incluyen datos personales, credenciales ni copias privadas.
-- [ ] Comprobar la instalación en un entorno limpio según `DEPLOY.md`.
+- [ ] Comprobar la instalación en un entorno limpio según el [README](../README.md).
 
 ## 5. Precauciones y errores habituales
 
