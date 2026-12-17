@@ -13,6 +13,14 @@ if [[ ! -x "$backend_dir/.venv/bin/python" ||
     exit 1
 fi
 
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+    set +u
+    source "$NVM_DIR/nvm.sh"
+    nvm use 22 >/dev/null
+    set -u
+fi
+command -v npm >/dev/null || { echo 'Falta npm. Ejecutar instalar.sh.' >&2; exit 1; }
 # Cada servidor usa su propio grupo de procesos, incluidos los hijos de npm.
 set -m
 server_groups=()
@@ -36,7 +44,7 @@ printf 'Iniciando Karma FPGB en http://127.0.0.1:5173. Pulsa Ctrl+C para detener
 server_groups+=("-$!")
 (
     cd "$frontend_dir"
-    exec npm run dev
+    exec npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ) &
 server_groups+=("-$!")
 
