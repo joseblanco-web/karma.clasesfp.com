@@ -55,3 +55,10 @@ diagnostic_*.json
 
 # Historial local de la terminal
 /historial.txt
+
+# Archivos temporales del entorno de desarrollo
+/.dev-runtime/
+
+# Importación de datos y copias de seguridad privadas
+/backend/.datos_demo.lock
+**/private_backups/

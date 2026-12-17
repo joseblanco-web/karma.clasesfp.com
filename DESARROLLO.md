@@ -11,7 +11,7 @@ El script complementa a `instalar.sh` y `arrancar.sh`; no sustituye el procedimi
 Situar `desarrollo.sh` en el directorio raíz del repositorio, junto a `instalar.sh` y `arrancar.sh`.
 
 ```text
-karma.clasesfp.com/
+karma-fpgb/
 ├── backend/
 │   ├── .venv/
 │   ├── .env
@@ -47,7 +47,7 @@ No es necesario activar manualmente el entorno virtual Python. El script utiliza
 Desde el directorio raíz del proyecto:
 
 ```bash
-cd ~/karma.clasesfp.com
+cd ~/karma-fpgb
 chmod +x desarrollo.sh
 bash -n desarrollo.sh
 ```
