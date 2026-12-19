@@ -57,7 +57,7 @@ bash instalar.sh --dev --sin-demo
 bash arrancar.sh --dev
 ```
 
-El instalador configura Python 3.12 y Node.js 22, instala dependencias y solicita los datos de la primera cuenta administradora. Usa una contraseña de al menos 12 caracteres. Para cargar datos de demostración en una instalación nueva, ejecuta `bash instalar.sh --dev` sin `--sin-demo`. Uvicorn y Vite recargan cambios en el código durante el desarrollo.
+El instalador configura Python 3.12 y Node.js 22, instala dependencias y solicita los datos de la primera cuenta administradora. Usa una contraseña de al menos 12 caracteres. Uvicorn y Vite recargan cambios en el código durante el desarrollo.
 
 Abre la [aplicación](http://127.0.0.1:5173/) desde Windows. Vite reenvía `/api` a FastAPI. Puedes comprobarlo en el [endpoint de salud a través de Vite](http://127.0.0.1:5173/api/health). [Swagger](http://127.0.0.1:8000/docs) está en el puerto del backend.
 
@@ -73,3 +73,42 @@ Start-Process wsl.exe -ArgumentList "-d Ubuntu-Desarrollo --cd /home/falken/karm
 La ventana nueva muestra los registros de Uvicorn y Vite y mantiene ambos servidores en primer plano. Abre [Karma en el puerto 5173](http://127.0.0.1:5173/). Para detenerlos, pulsa **Ctrl+C en la ventana nueva donde ves los registros**.
 
 Para gestionar los servidores en segundo plano usa `bash desarrollo.sh start`, `bash desarrollo.sh status` y `bash desarrollo.sh stop`. Consulta la [guía de desarrollo](DESARROLLO.md) para ver cómo revisar sus registros.
+
+## Cargar los datos de demostración después de instalar
+
+Si instalaste con `--sin-demo`, puedes cargar la demo mientras la base de desarrollo solo tenga la cuenta administradora y esté vacía de datos de trabajo. El instalador conserva esa cuenta y bloquea la carga si ya hay usuarios o datos de trabajo. Si evaluación está abierta, detenla con **Ctrl+C en su terminal de arranque** para liberar el puerto 8000.
+
+### Entrar en Ubuntu-Desarrollo y ejecutar en Bash
+
+Desde PowerShell, abre la distribución:
+
+```powershell
+wsl -d Ubuntu-Desarrollo
+```
+
+Cuando aparezca el prompt de Ubuntu, ejecuta:
+
+```bash
+cd ~/karma-fpgb
+bash desarrollo.sh stop
+bash instalar.sh --dev
+```
+
+Espera a que aparezca «Instalación completada». En esa misma terminal, ejecuta `bash arrancar.sh --dev` para iniciar Karma con los registros visibles. Pulsa **Ctrl+C en esa terminal** para detenerlo. Si ya tenías desarrollo en primer plano, detenlo con **Ctrl+C en su terminal de arranque** antes de instalar.
+
+### Ejecutar directamente desde PowerShell
+
+Con los servidores que estuvieran en primer plano ya detenidos, ejecuta:
+
+```powershell
+wsl -d Ubuntu-Desarrollo --cd /home/falken/karma-fpgb -- bash desarrollo.sh stop
+wsl -d Ubuntu-Desarrollo --cd /home/falken/karma-fpgb -- bash instalar.sh --dev
+```
+
+Cuando termine la instalación, abre una ventana aparte con los registros visibles:
+
+```powershell
+Start-Process wsl.exe -ArgumentList "-d Ubuntu-Desarrollo --cd /home/falken/karma-fpgb -- bash arrancar.sh --dev"
+```
+
+Abre [Karma en el puerto 5173](http://127.0.0.1:5173/). Una carga inicial incluye 17 estudiantes, 1 grupo y 166 movimientos. La base del clon de desarrollo es independiente de la de Ubuntu-Evaluacion.

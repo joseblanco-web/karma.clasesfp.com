@@ -78,3 +78,42 @@ bash arrancar.sh --dev
 La primera orden prepara Node.js y las dependencias de desarrollo. `--sin-demo` omite la importación de datos de demostración. La segunda inicia Uvicorn y Vite. Abre [Karma en el puerto 5173](http://127.0.0.1:5173/) y pulsa **Ctrl+C en la terminal de arranque** para detener ambos servidores.
 
 **Evaluación y desarrollo usan la misma base SQLite** (`backend/karma_fpgb.db`) cuando arrancas desde esta carpeta. Los cambios en los datos realizados en un modo se verán al volver al otro. Para regresar a evaluación, detén desarrollo y ejecuta `bash arrancar.sh --eval`. Si prefieres trabajar con Git y una base separada, sigue la [guía de Ubuntu-Desarrollo](WSL_DESARROLLO.md).
+
+## Cargar los datos de demostración después de instalar
+
+La instalación normal de evaluación ya incluye la demo. Si la aplicación muestra los datos de demostración, arráncala directamente. Usa este procedimiento solo si instalaste con `--sin-demo` y la base de evaluación sigue vacía de datos de trabajo. El instalador conserva la cuenta administradora y bloquea la carga si detecta usuarios o datos de trabajo.
+
+Antes de cargar la demo, detén evaluación con **Ctrl+C en su terminal de arranque** si está abierta. Si hay una instancia de desarrollo en marcha, detenla también para liberar el puerto 8000.
+
+### Entrar en Ubuntu-Evaluacion y ejecutar en Bash
+
+Desde PowerShell, abre la distribución:
+
+```powershell
+wsl -d Ubuntu-Evaluacion
+```
+
+Cuando aparezca el prompt de Ubuntu, ejecuta:
+
+```bash
+cd ~/karma-entrega/karma-fpgb
+bash instalar.sh --eval
+```
+
+Espera a que aparezca «Instalación completada». En esa misma terminal, ejecuta `bash arrancar.sh --eval` para iniciar Karma. Pulsa **Ctrl+C en esa terminal** para detenerlo.
+
+### Ejecutar directamente desde PowerShell
+
+Con los servidores ya detenidos, ejecuta:
+
+```powershell
+wsl -d Ubuntu-Evaluacion --cd /home/falken/karma-entrega/karma-fpgb -- bash instalar.sh --eval
+```
+
+Cuando termine la instalación, abre una ventana aparte con los registros visibles:
+
+```powershell
+Start-Process wsl.exe -ArgumentList "-d Ubuntu-Evaluacion --cd /home/falken/karma-entrega/karma-fpgb -- bash arrancar.sh --eval"
+```
+
+Abre [Karma en el puerto 8000](http://127.0.0.1:8000/). Una carga inicial incluye 17 estudiantes, 1 grupo y 166 movimientos. Si también arrancas con `--dev` desde esta misma carpeta, verás esos datos en ambos modos.

@@ -8,6 +8,7 @@ FRONTEND="$ROOT/frontend"
 STATE="$ROOT/.dev-runtime"
 umask 077
 export KARMA_SERVE_FRONTEND=0
+export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000}"
 mkdir -p "$STATE"
 
 # Cargar NVM si Node.js no está disponible en la sesión actual.

@@ -31,6 +31,7 @@ if [[ $mode == --eval ]]; then
     echo 'Iniciando Karma FPGB en http://127.0.0.1:8000. Pulsa Ctrl+C para detenerlo.'
     cd "$backend_dir"
     export KARMA_SERVE_FRONTEND=1
+    export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-http://127.0.0.1:8000,http://localhost:8000}"
     exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 fi
 
@@ -39,6 +40,7 @@ if [[ ! -x "$frontend_dir/node_modules/.bin/vite" ]]; then
     exit 1
 fi
 export KARMA_SERVE_FRONTEND=0
+export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000}"
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     set +u
