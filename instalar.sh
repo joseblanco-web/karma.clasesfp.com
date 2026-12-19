@@ -133,7 +133,7 @@ from secrets import token_urlsafe
 
 with Path(".env").open("x", encoding="utf-8") as env:
     env.write(f"KARMA_SESSION_SECRET={token_urlsafe(48)}\n")
-    env.write("KARMA_ALLOWED_ORIGINS=http://127.0.0.1:5173\n")
+    env.write("KARMA_ALLOWED_ORIGINS=http://127.0.0.1:5173,http://127.0.0.1:8000\n")
 PY
     )
 fi

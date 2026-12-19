@@ -96,6 +96,8 @@ Detén la aplicación antes de reinstalar dependencias o aplicar migraciones. De
 
 La opción `--sin-demo` omite la carga de demostración, pero instala dependencias y aplica migraciones. Realizar una copia de seguridad antes de intervenir en una instalación existente. El instalador comprueba si existen datos antes de permitir una nueva carga de demostración.
 
+Una instalación nueva autoriza los dos orígenes locales documentados. Si la instalación procede de un ZIP anterior que solo autorizaba Vite, añade `http://127.0.0.1:8000` a la lista `KARMA_ALLOWED_ORIGINS` de `backend/.env` y reinicia el backend.
+
 Para consultar las opciones:
 
 ```bash
