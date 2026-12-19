@@ -1,0 +1,80 @@
+# Evaluación de Karma FPGB en Ubuntu-Evaluacion
+
+Esta instalación ejecuta el ZIP de evaluación en Ubuntu 24.04 sobre WSL 2. La aplicación, la API y su documentación estarán disponibles en el puerto 8000 de Windows.
+
+## Crear la distribución
+
+En PowerShell, con WSL ya instalado:
+
+```powershell
+wsl --install Ubuntu-24.04 --name Ubuntu-Evaluacion --version 2 --no-launch --web-download
+wsl -l -v
+wsl -d Ubuntu-Evaluacion
+```
+
+Ejecuta la primera orden una sola vez. En el primer inicio, crea el usuario de Ubuntu y su contraseña cuando te lo pida. Esa contraseña se usa con `sudo`. [Instalación de WSL y alta de usuario](https://learn.microsoft.com/windows/wsl/install)
+
+## Copiar y verificar el ZIP
+
+Guarda `karma-fpgb-PEC3.zip` y su archivo `.sha256` juntos en una carpeta accesible desde WSL. Por ejemplo, prepara `C:\Users\Public\KarmaFPGB\evaluacion` en Windows y copia allí ambos archivos. Ejecuta los comandos siguientes dentro de Ubuntu-Evaluacion:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y unzip
+mkdir -p ~/karma-entrega
+cd ~/karma-entrega
+cp /mnt/c/Users/Public/KarmaFPGB/evaluacion/karma-fpgb-PEC3.zip{,.sha256} .
+sha256sum -c karma-fpgb-PEC3.zip.sha256
+unzip karma-fpgb-PEC3.zip
+cd karma-fpgb
+```
+
+Comprueba que la huella devuelve `OK` antes de extraer. Usa un directorio de extracción nuevo para cada entrega que quieras probar.
+
+## Instalar y arrancar
+
+Antes de arrancar la evaluación, detén los servidores de Karma en otras distribuciones. Si están gestionados por `desarrollo.sh`, entra en su repositorio y ejecuta `bash desarrollo.sh stop`. Si se ejecutan en primer plano, pulsa `Ctrl+C` en su terminal. De este modo, Windows dirige el puerto 8000 al entorno que quieres probar.
+
+En Ubuntu-Evaluacion, ejecuta la instalación inicial desde la carpeta del proyecto:
+
+```bash
+cd ~/karma-entrega/karma-fpgb
+bash instalar.sh --eval
+```
+
+Ejecuta el instalador como usuario normal. En la primera instalación, indica el correo, nombre, apellidos y contraseña del administrador de Karma. Usa un correo distinto al de las cuentas de demostración y una contraseña de al menos 12 caracteres. La instalación crea la base SQLite, aplica las migraciones e importa los datos de demostración. Espera al mensaje «Instalación completada».
+
+### Arrancar desde la carpeta del proyecto
+
+Una vez instalado, ejecuta este comando desde `~/karma-entrega/karma-fpgb` cada vez que quieras iniciar la evaluación:
+
+```bash
+bash arrancar.sh --eval
+```
+
+Los registros aparecen en la misma terminal de Ubuntu. Pulsa **Ctrl+C en esa terminal** para detener Karma.
+
+Abre la [aplicación](http://127.0.0.1:8000/) desde Windows. También están disponibles [Swagger](http://127.0.0.1:8000/docs), [ReDoc](http://127.0.0.1:8000/redoc) y el [estado de la API](http://127.0.0.1:8000/api/health). Entra con la cuenta administrativa y completa el cambio de contraseña. El instalador autoriza el origen local `http://127.0.0.1:8000` en instalaciones nuevas.
+
+### Arrancar desde PowerShell en una ventana aparte
+
+Con Karma ya instalado, ejecuta esta orden en PowerShell. Si tu usuario de Ubuntu es distinto, sustituye `falken` por su nombre en la ruta.
+
+```powershell
+Start-Process wsl.exe -ArgumentList "-d Ubuntu-Evaluacion --cd /home/falken/karma-entrega/karma-fpgb -- bash arrancar.sh --eval"
+```
+
+La ventana nueva muestra los registros de Uvicorn y mantiene el servidor en primer plano. Abre [Karma en el puerto 8000](http://127.0.0.1:8000/). Para detenerlo, pulsa **Ctrl+C en la ventana nueva donde ves los registros**.
+
+## Continuar el desarrollo desde el ZIP
+
+El ZIP también incluye el código fuente del backend y del frontend. Si quieres modificarlo desde Ubuntu-Evaluacion, detén primero el servidor de evaluación con **Ctrl+C**. Desde la misma carpeta del proyecto, ejecuta:
+
+```bash
+bash instalar.sh --dev --sin-demo
+bash arrancar.sh --dev
+```
+
+La primera orden prepara Node.js y las dependencias de desarrollo. `--sin-demo` omite la importación de datos de demostración. La segunda inicia Uvicorn y Vite. Abre [Karma en el puerto 5173](http://127.0.0.1:5173/) y pulsa **Ctrl+C en la terminal de arranque** para detener ambos servidores.
+
+**Evaluación y desarrollo usan la misma base SQLite** (`backend/karma_fpgb.db`) cuando arrancas desde esta carpeta. Los cambios en los datos realizados en un modo se verán al volver al otro. Para regresar a evaluación, detén desarrollo y ejecuta `bash arrancar.sh --eval`. Si prefieres trabajar con Git y una base separada, sigue la [guía de Ubuntu-Desarrollo](WSL_DESARROLLO.md).

@@ -108,6 +108,7 @@ Si se produce un error, conservar el mensaje del terminal y las evidencias dispo
 
 ## 7. Documentación técnica
 
+- [Instalación en Ubuntu-Evaluacion](docs/WSL_EVALUACION.md) y [entorno de trabajo en Ubuntu-Desarrollo](docs/WSL_DESARROLLO.md)
 - [Despliegue desde una copia local](docs/DEPLOY.md) y [servicios de desarrollo](docs/DESARROLLO.md)
 - [API](docs/API.md) y [traducciones](docs/TRADUCCIONES.md)
 - [Git y dependencias](docs/GUIA_GIT_Y_DEPENDENCIAS.md)
