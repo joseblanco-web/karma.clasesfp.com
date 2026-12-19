@@ -3,7 +3,12 @@
 Ref: TFG_JOSE_BLANCO-pec2-v4.pdf | Sec. 2.8 | RNF11"""
 
 
+from os import getenv
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 from app.api.auth import router as auth_router
 from app.api.admin import router as admin_router
 from app.api.admin_groups import router as admin_groups_router
@@ -69,15 +74,6 @@ app.include_router(admin_backup_router)
 register_error_handlers(app)
 install_openapi_error_documentation(app)
 
-@app.get("/", summary="Consultar la versión de la aplicación")
-def root():
-    """Consultar la versión de la aplicación."""
-    return {
-        "application": "Karma FPGB",
-        "version": "0.1.0",
-    }
-
-
 @app.get("/api/health", summary="Comprobar el estado del servicio")
 def health():
     """Comprobar el estado del servicio."""
@@ -85,3 +81,40 @@ def health():
         "status": "ok",
         "service": "karma-fpgb-backend",
     }
+
+
+if getenv("KARMA_SERVE_FRONTEND") == "1":
+    dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if not (dist / "index.html").is_file() or not (dist / "assets").is_dir():
+        raise RuntimeError("Falta el frontend compilado en frontend/dist.")
+    frontend = StaticFiles(directory=dist)
+    reserved_paths = {"/api", "/docs", "/redoc", "/openapi.json"}
+
+    @app.middleware("http")
+    async def serve_frontend(request, call_next):
+        path = request.url.path
+        namespace = "/" + path.split("/", 2)[1]
+        if request.method not in {"GET", "HEAD"} or namespace in reserved_paths:
+            return await call_next(request)
+
+        try:
+            return await frontend.get_response(path.lstrip("/") or "index.html", request.scope)
+        except HTTPException as error:
+            if error.status_code != 404:
+                return await call_next(request)
+
+        if (
+            namespace != "/assets"
+            and not Path(path).suffix
+            and "text/html" in request.headers.get("accept", "")
+        ):
+            return await frontend.get_response("index.html", request.scope)
+        return await call_next(request)
+else:
+    @app.get("/", summary="Consultar la versión de la aplicación")
+    def root():
+        """Consultar la versión de la aplicación."""
+        return {
+            "application": "Karma FPGB",
+            "version": "0.1.0",
+        }

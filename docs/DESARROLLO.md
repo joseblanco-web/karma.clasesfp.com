@@ -40,7 +40,7 @@ Antes de iniciar los servicios, se debe disponer de:
 | Gestión de procesos | `nohup`, `setsid` (paquete `util-linux`), `awk`, `kill` y otras utilidades estándar de Linux. |
 | Comprobaciones HTTP | `curl`, opcional. |
 
-Para preparar una instalación nueva, consultar la [guía de despliegue](DEPLOY.md) y ejecutar `bash instalar.sh --sin-demo` en Ubuntu 24.04 LTS. `desarrollo.sh` comprueba la presencia de determinados archivos y ejecutables, pero no instala dependencias, no crea la configuración, no aplica migraciones ni valida por sí mismo el esquema SQLite.
+Para preparar una instalación nueva, consultar la [guía de despliegue](DEPLOY.md) y ejecutar `bash instalar.sh --dev --sin-demo` en Ubuntu 24.04 LTS. `desarrollo.sh` comprueba la presencia de determinados archivos y ejecutables, pero no instala dependencias, no crea la configuración, no aplica migraciones ni valida por sí mismo el esquema SQLite.
 
 No es necesario activar manualmente el entorno virtual Python. El script utiliza directamente `backend/.venv/bin/python`. Si npm no está disponible en `PATH`, intenta cargar NVM desde `$NVM_DIR/nvm.sh` (por defecto, `$HOME/.nvm/nvm.sh`) y seleccionar su versión predeterminada.
 
@@ -182,20 +182,20 @@ Mantener fuera de Git los PID, registros de ejecución, secretos de sesión y ar
 | Instalación de dependencias de la aplicación | Sí | No | No |
 | Generación de configuración inicial | Sí | No | No |
 | Migraciones Alembic y creación del administrador | Sí | No | No |
-| Arranque de ambos servidores | No | Sí | Sí |
+| Arranque de ambos servidores | No | Con `--dev` | Sí |
 | Ejecución en segundo plano | No | No | Sí |
-| Recarga automática del backend | No | No | Sí |
+| Recarga automática del backend | No | Con `--dev` | Sí |
 | Consulta del estado y registros propios | No | No | Sí |
 | Parada y reinicio mediante comandos | No | No | Sí |
 
-`arrancar.sh` se mantiene como mecanismo sencillo de ejecución para el equipo de evaluación. `desarrollo.sh` está destinado al trabajo cotidiano del equipo de desarrollo.
+`arrancar.sh` inicia evaluación por defecto. Con `--dev` inicia el backend y Vite en primer plano. `desarrollo.sh` gestiona los servidores de desarrollo en segundo plano.
 
 ## 8. Diagnóstico de incidencias y limitaciones
 
 | Incidencia | Actuación |
 | --- | --- |
-| `Falta backend/.venv. Ejecutar instalar.sh.` | Comprobar la creación del entorno virtual y la instalación de dependencias. |
-| `Falta la configuración o la base de datos. Ejecutar instalar.sh.` | Comprobar `backend/.env` y `backend/karma_fpgb.db`. |
+| `Falta backend/.venv. Ejecutar instalar.sh --dev.` | Comprobar la creación del entorno virtual y la instalación de dependencias. |
+| `Falta la configuración o la base de datos. Ejecutar instalar.sh --dev.` | Comprobar `backend/.env` y `backend/karma_fpgb.db`. |
 | `Falta Node.js/npm en PATH.` | Comprobar Node.js, npm y la configuración de NVM. |
 | `Faltan dependencias del frontend. Ejecutar npm ci.` | Ejecutar `npm ci --engine-strict` desde `frontend/`. |
 | `Falta setsid (util-linux).` | Comprobar la disponibilidad de `setsid`. |

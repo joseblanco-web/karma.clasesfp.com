@@ -5,14 +5,40 @@ project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 backend_dir="$project_dir/backend"
 frontend_dir="$project_dir/frontend"
 
+if (( $# > 1 )); then
+    echo 'Uso: bash arrancar.sh [--dev | --eval]' >&2
+    exit 2
+fi
+mode=${1---eval}
+case "$mode" in
+    --dev|--eval) ;;
+    --help) echo 'Uso: bash arrancar.sh [--dev | --eval]'; exit 0 ;;
+    *) echo 'Uso: bash arrancar.sh [--dev | --eval]' >&2; exit 2 ;;
+esac
+
+if [[ $mode == --eval && ( ! -s "$frontend_dir/dist/index.html" || ! -d "$frontend_dir/dist/assets" ) ]]; then
+    echo 'Falta frontend/dist. Extrae el ZIP de evaluación o compila el frontend.' >&2
+    exit 1
+fi
 if [[ ! -x "$backend_dir/.venv/bin/python" ||
       ! -s "$backend_dir/.env" ||
-      ! -s "$backend_dir/karma_fpgb.db" ||
-      ! -x "$frontend_dir/node_modules/.bin/vite" ]]; then
-    printf 'La instalación está incompleta. Ejecuta primero ./instalar.sh.\n' >&2
+      ! -s "$backend_dir/karma_fpgb.db" ]]; then
+    printf 'La instalación está incompleta. Ejecuta bash instalar.sh %s.\n' "$mode" >&2
     exit 1
 fi
 
+if [[ $mode == --eval ]]; then
+    echo 'Iniciando Karma FPGB en http://127.0.0.1:8000. Pulsa Ctrl+C para detenerlo.'
+    cd "$backend_dir"
+    export KARMA_SERVE_FRONTEND=1
+    exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+fi
+
+if [[ ! -x "$frontend_dir/node_modules/.bin/vite" ]]; then
+    echo 'Falta Vite. Ejecuta bash instalar.sh --dev.' >&2
+    exit 1
+fi
+export KARMA_SERVE_FRONTEND=0
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     set +u
@@ -20,7 +46,7 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     nvm use 22 >/dev/null
     set -u
 fi
-command -v npm >/dev/null || { echo 'Falta npm. Ejecutar instalar.sh.' >&2; exit 1; }
+command -v npm >/dev/null || { echo 'Falta npm. Ejecutar instalar.sh --dev.' >&2; exit 1; }
 # Cada servidor usa su propio grupo de procesos, incluidos los hijos de npm.
 set -m
 server_groups=()
@@ -39,7 +65,7 @@ trap 'exit 143' TERM
 printf 'Iniciando Karma FPGB en http://127.0.0.1:5173. Pulsa Ctrl+C para detenerlo.\n'
 (
     cd "$backend_dir"
-    exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+    exec .venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ) &
 server_groups+=("-$!")
 (

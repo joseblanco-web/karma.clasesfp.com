@@ -4,17 +4,24 @@ set -Eeuo pipefail
 umask 077
 trap 'printf "Error en la línea %s. Instalación interrumpida.\n" "$LINENO" >&2' ERR
 fail() { printf '%s\n' "$*" >&2; exit 1; }
-usage() { echo 'Uso: bash instalar.sh [--sin-demo] [--rama RAMA]'; }
+usage() { echo 'Uso: bash instalar.sh [--dev | --eval] [--sin-demo] [--rama RAMA (solo clonación en --dev)]'; }
 demo=1
-branch=main
+mode=
+branch=
 while (( $# )); do
     case "$1" in
+        --dev|--eval)
+            [[ -z $mode || $mode == "$1" ]] || fail 'Elige solo un modo.'
+            mode=$1; shift ;;
         --sin-demo) demo=0; shift ;;
         --rama) [[ $# -ge 2 && -n $2 ]] || fail 'Falta la rama'; branch=$2; shift 2 ;;
         --help) usage; exit 0 ;;
         *) usage >&2; exit 1 ;;
     esac
 done
+mode=${mode:---eval}
+[[ -z $branch || $mode == --dev ]] || fail '--rama requiere --dev.'
+branch=${branch:-main}
 [[ $EUID -ne 0 ]] || fail 'Ejecutar como usuario normal, sin sudo delante del script.'
 source /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 24.04 ]] || fail 'Se requiere Ubuntu 24.04 LTS.'
@@ -26,39 +33,57 @@ if [[ -f "$script_dir/backend/requirements.txt" && -f "$script_dir/frontend/pack
     project=$script_dir
     clone=0
 else
+    [[ $mode == --dev ]] || fail 'Extrae el ZIP de evaluación y ejecuta su instalar.sh.'
     [[ ! -e "$project" && ! -L "$project" ]] || fail "Ya existe $project. Ejecutar su instalar.sh desde el repositorio."
 fi
-export NVM_DIR="$HOME/.nvm"
+port_filter='sport = :8000'
+packages=(ca-certificates python3 python3.12-venv python3-pip python3-dev build-essential sqlite3 iproute2 util-linux)
+if [[ $mode == --eval ]]; then
+    [[ -s "$project/frontend/dist/index.html" && -d "$project/frontend/dist/assets" ]] ||
+        fail 'Falta frontend/dist. Extrae el ZIP de evaluación o compila el frontend.'
+else
+    port_filter='sport = :8000 or sport = :5173'
+    packages+=(git curl)
+fi
 evidence=$(mktemp -d "$HOME/evidencias-reproducibilidad.XXXXXXXX")
 printf 'Evidencias: %s\n' "$evidence"
 dpkg-query -W > "$evidence/01_paquetes-iniciales.txt"
 { date -Is; cat /etc/os-release; uname -a; } > "$evidence/00_entorno.txt"
 # Solo las operaciones del sistema requieren privilegios.
-sudo -v
-sudo apt-get update
-if (( clone )); then sudo apt-get upgrade -y; fi
-sudo apt-get install -y git curl ca-certificates python3 python3.12-venv python3-pip python3-dev build-essential sqlite3 unzip
-# NVM y Node se instalan en el espacio del usuario, no mediante APT.
-if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
-    installer=$(mktemp)
-    trap 'rm -f -- "$installer"' EXIT
-    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh -o "$installer"
-    PROFILE="$HOME/.bashrc" bash "$installer"
-    rm -f -- "$installer"
-    trap - EXIT
+missing=()
+for package in "${packages[@]}"; do
+    if [[ $(dpkg-query -W -f='${Status}' "$package" 2>/dev/null) != 'install ok installed' ]]; then
+        missing+=("$package")
+    fi
+done
+if (( ${#missing[@]} )); then
+    sudo apt-get update
+    sudo apt-get install -y "${missing[@]}"
 fi
-set +u
-source "$NVM_DIR/nvm.sh"
-nvm install 22
-nvm alias default 22
-nvm use 22
-set -u
-# Garantizar que las nuevas sesiones interactivas carguen NVM.
-if ! grep -Fq 'nvm.sh' "$HOME/.bashrc" 2>/dev/null; then
-    printf '\nexport NVM_DIR="$HOME/.nvm"\n[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"\n' >> "$HOME/.bashrc"
+if [[ $mode == --dev ]]; then
+    export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+    # NVM y Node se instalan en el espacio del usuario, no mediante APT.
+    if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
+        installer=$(mktemp)
+        trap 'rm -f -- "$installer"' EXIT
+        curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh -o "$installer"
+        PROFILE="$HOME/.bashrc" bash "$installer"
+        rm -f -- "$installer"
+        trap - EXIT
+    fi
+    set +u
+    source "$NVM_DIR/nvm.sh"
+    nvm install 22
+    nvm alias default 22
+    nvm use 22
+    set -u
+    # Garantizar que las nuevas sesiones interactivas carguen NVM.
+    if ! grep -Fq 'nvm.sh' "$HOME/.bashrc" 2>/dev/null; then
+        printf '\nexport NVM_DIR="$HOME/.nvm"\n[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"\n' >> "$HOME/.bashrc"
+    fi
+    node -e 'const [major,minor]=process.versions.node.split(".").map(Number); if (major !== 22 || minor < 12) process.exit(1)'
 fi
 python3 -c 'import sys; assert sys.version_info[:2] == (3,12)'
-node -e 'const [major,minor]=process.versions.node.split(".").map(Number); if (major !== 22 || minor < 12) process.exit(1)'
 if (( clone )); then
     GIT_TERMINAL_PROMPT=0 git clone --branch "$branch" --single-branch "$repo" "$project"
     # Ejecutar la versión del instalador correspondiente al código clonado.
@@ -70,7 +95,7 @@ command -v ss >/dev/null
 command -v flock >/dev/null
 exec 9>backend/.datos_demo.lock
 flock -n 9 || fail 'Otra instalación está en ejecución'
-[[ -z $(ss -H -ltn 'sport = :8000 or sport = :5173') ]] || fail 'Detener la aplicación antes de instalar.'
+[[ -z $(ss -H -ltn "$port_filter") ]] || fail 'Detener la aplicación antes de instalar.'
 # No intentar una carga inicial sobre una base existente con datos.
 if (( demo )) && [[ -s backend/karma_fpgb.db ]]; then
     python3 - backend/karma_fpgb.db <<'CHECK'
@@ -84,10 +109,11 @@ with sqlite3.connect(Path(sys.argv[1]).resolve().as_uri()+'?mode=ro', uri=True) 
             raise SystemExit('Base con datos existentes: utilizar --sin-demo.')
 CHECK
 fi
-project_dir=$project
 backend_dir="$project/backend"
-printf 'Instalando las dependencias del frontend…\n'
-(cd "$project_dir/frontend" && npm ci --engine-strict)
+if [[ $mode == --dev ]]; then
+    printf 'Instalando las dependencias del frontend…\n'
+    (cd "$project/frontend" && npm ci --engine-strict)
+fi
 
 cd "$backend_dir"
 if [[ ! -x .venv/bin/python ]]; then
@@ -133,7 +159,7 @@ PY
 
 cd "$project"
 if (( demo )); then
-backend/.venv/bin/python -u - <<'PY'
+backend/.venv/bin/python -u - "$port_filter" <<'PY'
 from pathlib import Path
 from contextlib import closing
 import sqlite3, subprocess, sys, tempfile, os
@@ -229,7 +255,7 @@ with tempfile.TemporaryDirectory(prefix='karma_demo_') as folder:
     with closing(connect(live)) as a, closing(connect(backup)) as b:
         if list(a.iterdump()) != list(b.iterdump()):
             raise RuntimeError('La base original ha cambiado durante la carga; no se publica')
-    if subprocess.check_output(['ss','-H','-ltn','sport = :8000 or sport = :5173'], text=True).strip():
+    if subprocess.check_output(['ss','-H','-ltn',sys.argv[1]], text=True).strip():
         raise RuntimeError('La aplicación está escuchando; no se publica')
     try:
         with closing(connect(stage)) as a, closing(connect(live,'rw')) as b:
@@ -259,5 +285,18 @@ with sqlite3.connect('karma_fpgb.db') as db:
 PY
 ) | tee "$evidence/04_validacion.txt"
 dpkg-query -W > "$evidence/02_paquetes-finales.txt"
-{ git --version; python3 --version; backend/.venv/bin/python -m pip --version; node --version; npm --version; sqlite3 --version; git rev-parse HEAD; } | tee "$evidence/03_versiones.txt"
-printf '\nInstalación completada. Evidencias: %s\n  cd "%s"\n  bash arrancar.sh\n' "$evidence" "$project"
+{
+    python3 --version
+    backend/.venv/bin/python -m pip --version
+    sqlite3 --version
+    if [[ $mode == --dev ]]; then
+        node --version
+        npm --version
+    fi
+    if [[ -s REVISION ]]; then
+        printf 'Revisión del ZIP: %s\n' "$(cat REVISION)"
+    elif [[ -e .git ]] && command -v git >/dev/null; then
+        git rev-parse HEAD
+    fi
+} | tee "$evidence/03_versiones.txt"
+printf '\nInstalación completada. Evidencias: %s\n  cd "%s"\n  bash arrancar.sh %s\n' "$evidence" "$project" "$mode"

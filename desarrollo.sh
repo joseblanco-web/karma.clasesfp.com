@@ -7,6 +7,7 @@ BACKEND="$ROOT/backend"
 FRONTEND="$ROOT/frontend"
 STATE="$ROOT/.dev-runtime"
 umask 077
+export KARMA_SERVE_FRONTEND=0
 mkdir -p "$STATE"
 
 # Cargar NVM si Node.js no está disponible en la sesión actual.
@@ -80,8 +81,8 @@ stop_one() {
 }
 
 start() {
-    [[ -x "$BACKEND/.venv/bin/python" ]] || { echo 'Falta backend/.venv. Ejecutar instalar.sh.' >&2; return 1; }
-    [[ -s "$BACKEND/.env" && -s "$BACKEND/karma_fpgb.db" ]] || { echo 'Falta la configuración o la base de datos. Ejecutar instalar.sh.' >&2; return 1; }
+    [[ -x "$BACKEND/.venv/bin/python" ]] || { echo 'Falta backend/.venv. Ejecutar instalar.sh --dev.' >&2; return 1; }
+    [[ -s "$BACKEND/.env" && -s "$BACKEND/karma_fpgb.db" ]] || { echo 'Falta la configuración o la base de datos. Ejecutar instalar.sh --dev.' >&2; return 1; }
     command -v npm >/dev/null || { echo 'Falta Node.js/npm en PATH.' >&2; return 1; }
     [[ -x "$FRONTEND/node_modules/.bin/vite" ]] || { echo 'Faltan dependencias del frontend. Ejecutar npm ci.' >&2; return 1; }
     command -v setsid >/dev/null || { echo 'Falta setsid (util-linux).' >&2; return 1; }

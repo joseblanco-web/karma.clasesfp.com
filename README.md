@@ -1,84 +1,57 @@
 # Karma FPGB
 
-## Guía de instalación y ejecución para el equipo de evaluación
-
-Karma FPGB es una aplicación de gestión del karma educativo. El repositorio público contiene el código fuente, los scripts de instalación y arranque y los datos anonimizados necesarios para evaluar la aplicación localmente.
-
-Esta guía utiliza la rama `main` de [karma.clasesfp.com](https://github.com/joseblanco-web/karma.clasesfp.com).
+Karma FPGB es una aplicación de gestión del karma educativo. El repositorio permite continuar su desarrollo y generar un ZIP para la evaluación técnica. Ambos modos comparten el código, la API, SQLite y las migraciones de Alembic.
 
 ## 1. Requisitos
 
-- Windows con WSL 2 y Ubuntu 24.04 LTS (o una instalación nativa de Ubuntu 24.04 LTS).
-- Conexión a Internet y usuario con permisos `sudo`.
-- Utilidades `ss` y `flock` (paquetes `iproute2` y `util-linux`).
-- Puertos TCP 8000 y 5173 disponibles.
+- Ubuntu 24.04 LTS, nativo o en WSL 2.
+- Conexión a Internet para instalar las dependencias y acceso a `sudo` si faltan paquetes del sistema.
+- Puerto TCP 8000 libre. El modo desarrollo también requiere el puerto 5173.
 
-No se requiere cuenta de GitHub ni instalar manualmente Python o Node.js.
+El instalador prepara Python 3.12 y el entorno virtual del backend. El modo desarrollo también prepara Node.js 22 y las dependencias del frontend.
 
-Desde PowerShell, si no se dispone de una distribución adecuada:
+## 2. Evaluación desde el ZIP
 
-```powershell
-wsl --install Ubuntu-24.04 --name Ubuntu-Profesores
-```
-
-Completar la creación del usuario de Ubuntu. Para acceder posteriormente:
-
-```powershell
-wsl -d Ubuntu-Profesores
-```
-
-## 2. Instalar la aplicación
-
-Desde Ubuntu, comprobar que se dispone de `curl`. Si no está instalado:
+Extrae el ZIP en una carpeta nueva. Si recibiste el archivo de huella, puedes comprobar la descarga antes de extraerla con `sha256sum -c karma-fpgb-PEC3.zip.sha256`.
 
 ```bash
-sudo apt update
-sudo apt install -y curl ca-certificates
-```
-
-Descargar el instalador:
-
-```bash
-cd ~
-curl -fsSL https://raw.githubusercontent.com/joseblanco-web/karma.clasesfp.com/main/instalar.sh -o instalar.sh
-```
-
-Para una instalación nueva, comprobar que `~/karma-fpgb` no existe. Si ya existe, consultar la sección 6.
-
-Al clonar, el instalador ejecuta `sudo apt-get upgrade -y`, que actualiza los paquetes del sistema. También configura NVM en `~/.bashrc` y establece Node.js 22 como versión predeterminada. Revisar el archivo y comprobar su sintaxis antes de ejecutarlo.
-
-```bash
-bash -n instalar.sh && bash instalar.sh
-```
-
-No ejecutar el script completo con `sudo`. El instalador solicita privilegios únicamente para las operaciones del sistema.
-
-El script prepara Ubuntu, instala las dependencias del sistema, Python 3.12 y, mediante NVM, Node.js 22, clona el repositorio en `~/karma-fpgb`, instala las dependencias del backend y frontend, crea la configuración local si no existe, aplica las migraciones Alembic y solicita la creación del administrador inicial. Finalmente, importa los datos anonimizados y valida SQLite y Alembic.
-
-Introducir un correo administrativo distinto de las cuentas de demostración y facilitar nombre, apellidos y una contraseña propia cuando se soliciten. Conservar las credenciales de forma privada.
-
-La instalación correcta termina con el mensaje `Instalación completada.` y muestra la ruta del directorio de evidencias.
-
-## 3. Arrancar y acceder
-
-```bash
-cd ~/karma-fpgb
+unzip karma-fpgb-PEC3.zip
+cd karma-fpgb
+bash instalar.sh
 bash arrancar.sh
 ```
 
-El [script de arranque](arrancar.sh) comprueba que existen el intérprete de `backend/.venv`, `backend/.env`, `backend/karma_fpgb.db` y el ejecutable de Vite en `frontend/node_modules/.bin/`. Si uno de los servidores termina, el script detiene el otro.
+Ejecuta los scripts como usuario normal. Durante la primera instalación, indica el correo, nombre, apellidos y contraseña del administrador cuando se soliciten. Usa un correo distinto al de las cuentas de demostración y conserva tus credenciales en privado.
 
-No es necesario activar manualmente NVM ni el entorno virtual Python. Mantener abierta la terminal mientras se utiliza la aplicación.
+Evaluación es el modo predeterminado y también se puede seleccionar con `--eval`. El ZIP incluye el código fuente del frontend y su compilación en `frontend/dist/`. FastAPI sirve la aplicación y la API desde el puerto 8000. La instalación y el arranque funcionan sin Git, Node.js, npm ni Vite.
 
 | Recurso | Dirección |
 | --- | --- |
-| Aplicación | http://127.0.0.1:5173 |
-| Documentación de la API | http://127.0.0.1:8000/docs |
-| Estado del backend | http://127.0.0.1:8000/api/health |
+| Aplicación | http://127.0.0.1:8000/ |
+| Swagger | http://127.0.0.1:8000/docs |
+| ReDoc | http://127.0.0.1:8000/redoc |
+| Estado de la API | http://127.0.0.1:8000/api/health |
 
-Acceder con la cuenta administrativa creada durante la instalación y completar el cambio obligatorio de contraseña. Las cuentas de demostración se encuentran en `tools/karma_dades_inicials_anonimizado.xlsx`; consultar sus datos de acceso y completar el cambio de contraseña cuando corresponda.
+Accede con la cuenta administrativa y completa el cambio obligatorio de contraseña. Para detener el servicio, pulsa `Ctrl+C` en la terminal de arranque.
 
-Para detener la aplicación, pulsar `Ctrl+C` en la terminal de arranque.
+## 3. Desarrollo y empaquetado
+
+Desde un clon del repositorio o desde el código fuente incluido en el ZIP:
+
+```bash
+bash instalar.sh --dev --sin-demo
+bash arrancar.sh --dev
+```
+
+Abre la [aplicación en Vite](http://127.0.0.1:5173/). Vite aplica los cambios del frontend y redirige `/api` a Uvicorn, que recarga los cambios del backend. Omite `--sin-demo` en una instalación nueva si quieres cargar los datos de demostración. La [guía de desarrollo](docs/DESARROLLO.md) explica cómo gestionar los servidores en segundo plano.
+
+Para generar una entrega, registra los cambios en Git y ejecuta desde la raíz del repositorio:
+
+```bash
+bash tools/package_release.sh
+```
+
+El script exporta el commit actual y ejecuta `npm ci` y `npm run build` sobre esa copia. Comprueba el contenido de `karma-fpgb-PEC3.zip` y genera `karma-fpgb-PEC3.zip.sha256`. La entrega conserva los datos de demostración anonimizados y excluye las dependencias instaladas, la configuración privada y las bases locales.
 
 ## 4. Datos de demostración
 
@@ -104,7 +77,7 @@ Los movimientos comprenden 158 negativos y 8 positivos. La carga se realiza sobr
 Con la aplicación detenida:
 
 ```bash
-cd ~/karma-fpgb/backend
+cd backend
 source .venv/bin/activate
 python -m pip check
 alembic current
@@ -115,18 +88,11 @@ sqlite3 -readonly karma_fpgb.db 'PRAGMA foreign_key_check;'
 
 La revisión instalada debe coincidir con la que indique `alembic heads`. La integridad debe devolver `ok` y la comprobación de claves foráneas no debe devolver filas.
 
-El instalador registra evidencias en `~/evidencias-reproducibilidad.XXXXXXXX`, donde el sufijo se genera automáticamente. El archivo `03_versiones.txt` incluye la revisión Git instalada y `04_validacion.txt` recoge la validación final de SQLite y Alembic.
+El instalador registra evidencias en `~/evidencias-reproducibilidad.XXXXXXXX`, donde el sufijo se genera automáticamente. El archivo `03_versiones.txt` registra la revisión de Git o del ZIP, cuando está disponible y `04_validacion.txt` recoge la validación final de SQLite y Alembic.
 
 ## 6. Instalaciones existentes y resolución de incidencias
 
-Si ya existe `~/karma-fpgb`, no eliminarlo para repetir la instalación. Detener la aplicación y, si se necesita reinstalar dependencias conservando los datos, ejecutar desde el repositorio:
-
-```bash
-cd ~/karma-fpgb
-bash instalar.sh --sin-demo
-```
-
-El [instalador](instalar.sh) usa el código de la copia local sin actualizarlo ni cambiar de rama. La opción `--rama RAMA` solo selecciona la rama al clonar y exige que el instalador descargado coincida con el de esa rama.
+Detén la aplicación antes de reinstalar dependencias o aplicar migraciones. Desde la raíz de la instalación, usa `bash instalar.sh --eval --sin-demo` para evaluación o `bash instalar.sh --dev --sin-demo` para desarrollo.
 
 La opción `--sin-demo` omite la carga de demostración, pero instala dependencias y aplica migraciones. Realizar una copia de seguridad antes de intervenir en una instalación existente. El instalador comprueba si existen datos antes de permitir una nueva carga de demostración.
 

@@ -62,3 +62,7 @@ diagnostic_*.json
 # Importación de datos y copias de seguridad privadas
 /backend/.datos_demo.lock
 **/private_backups/
+
+# Entrega de evaluación
+/.release.*/
+/karma-fpgb-PEC3.zip.sha256
