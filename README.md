@@ -1,18 +1,22 @@
 # Karma FPGB
 
-Karma FPGB es una aplicación de gestión del karma educativo. El repositorio permite continuar su desarrollo y generar un ZIP para la evaluación técnica. Ambos modos comparten el código, la API, SQLite y las migraciones de Alembic.
+Karma FPGB es una aplicación de gestión del karma educativo. 
+El repositorio permite continuar su desarrollo y generar un ZIP para la evaluación técnica. 
+Ambos modos comparten el código, la API, SQLite y las migraciones de Alembic.
 
 ## 1. Requisitos
 
-- Ubuntu 24.04 LTS, nativo o en WSL 2.
-- Conexión a Internet para instalar las dependencias y acceso a `sudo` si faltan paquetes del sistema.
+- Distribución Linux, preferiblemente Ubuntu 24.04 LTS, nativo, VM o en WSL 2.
+- Conexión a Internet para instalar las dependencias y acceso a `sudo`.
 - Puerto TCP 8000 libre. El modo desarrollo también requiere el puerto 5173.
 
-El instalador prepara Python 3.12 y el entorno virtual del backend. El modo desarrollo también prepara Node.js 22 y las dependencias del frontend.
+El instalador prepara Python 3.12 y el entorno virtual del backend. 
+El modo desarrollo también prepara Node.js 22 y las dependencias del frontend.
 
 ## 2. Evaluación desde el ZIP
 
-Extrae el ZIP en una carpeta nueva. Si recibiste el archivo de huella, puedes comprobar la descarga antes de extraerla con `sha256sum -c karma-fpgb-PEC3.zip.sha256`.
+Se debe extraer el ZIP en una carpeta nueva. Es recomendable comprobar el archivo de huella:
+`sha256sum -c karma-fpgb-PEC3.zip.sha256`.
 
 ```bash
 unzip karma-fpgb-PEC3.zip
@@ -21,9 +25,13 @@ bash instalar.sh
 bash arrancar.sh
 ```
 
-Ejecuta los scripts como usuario normal. Durante la primera instalación, indica el correo, nombre, apellidos y contraseña del administrador cuando se soliciten. Usa un correo distinto al de las cuentas de demostración y conserva tus credenciales en privado.
+Es importante ejecutar los scripts como usuario normal. 
+Durante la primera instalación, se solicita el correo, nombre, apellidos y contraseña del administrador. 
 
-Evaluación es el modo predeterminado y también se puede seleccionar con `--eval`. El ZIP incluye el código fuente del frontend y su compilación en `frontend/dist/`. FastAPI sirve la aplicación y la API desde el puerto 8000. La instalación y el arranque funcionan sin Git, Node.js, npm ni Vite.
+Evaluación es el modo predeterminado y también se puede especificar con `--eval`. 
+El ZIP incluye el código fuente del frontend y su compilación en `frontend/dist/`. 
+FastAPI sirve la aplicación y la API desde el puerto 8000. 
+La instalación y el arranque funcionan sin Git, Node.js, npm ni Vite.
 
 | Recurso | Dirección |
 | --- | --- |
@@ -32,7 +40,8 @@ Evaluación es el modo predeterminado y también se puede seleccionar con `--eva
 | ReDoc | http://127.0.0.1:8000/redoc |
 | Estado de la API | http://127.0.0.1:8000/api/health |
 
-Accede con la cuenta administrativa y completa el cambio obligatorio de contraseña. Para detener el servicio, pulsa `Ctrl+C` en la terminal de arranque.
+Al acceder con la cuenta administrativa creada, se compltará el cambio obligatorio de contraseña. 
+Para detener el servicio, es suficiente pulsar `Ctrl+C` en la terminal de arranque.
 
 ## 3. Desarrollo y empaquetado
 
@@ -43,19 +52,23 @@ bash instalar.sh --dev --sin-demo
 bash arrancar.sh --dev
 ```
 
-Abre la [aplicación en Vite](http://127.0.0.1:5173/). Vite aplica los cambios del frontend y redirige `/api` a Uvicorn, que recarga los cambios del backend. Omite `--sin-demo` en una instalación nueva si quieres cargar los datos de demostración. La [guía de desarrollo](docs/DESARROLLO.md) explica cómo gestionar los servidores en segundo plano.
+[aplicación en Vite](http://127.0.0.1:5173/). Vite aplica los cambios del frontend y redirige `/api` a Uvicorn, que recarga los cambios del backend. Si se omite `--sin-demo` en una instalación nueva se cargaran los datos de demostración. 
+La [guía de desarrollo](docs/DESARROLLO.md) explica cómo gestionar los servidores en segundo plano.
 
-Para generar una entrega, registra los cambios en Git y ejecuta desde la raíz del repositorio:
+Para generar una entrega, se dispone del siguiente script:
 
 ```bash
 bash tools/package_release.sh
 ```
 
-El script exporta el commit actual y ejecuta `npm ci` y `npm run build` sobre esa copia. Comprueba el contenido de `karma-fpgb-PEC3.zip` y genera `karma-fpgb-PEC3.zip.sha256`. La entrega conserva los datos de demostración anonimizados y excluye las dependencias instaladas, la configuración privada y las bases locales.
+El script exporta el commit actual y ejecuta `npm ci` y `npm run build` sobre esa copia. 
+Comprueba el contenido de `karma-fpgb-PEC3.zip` y genera `karma-fpgb-PEC3.zip.sha256`. 
+La entrega conserva los datos de demostración en dos ficheros Excel, excluyendo las dependencias instaladas, la configuración privada y las bases locales.
 
 ## 4. Datos de demostración
 
-La instalación predeterminada importa automáticamente los archivos `tools/karma_dades_inicials_anonimizado.xlsx` y `tools/itaca_anonimizado.xlsx`. No se deben ejecutar manualmente los importadores.
+La instalación predeterminada importa automáticamente los archivos `tools/karma_dades_inicials_anonimizado.xlsx` y `tools/itaca_anonimizado.xlsx`. 
+No se deben ejecutar manualmente los importadores.
 
 Recuentos esperados inmediatamente después de la carga inicial:
 
@@ -70,7 +83,8 @@ Recuentos esperados inmediatamente después de la carga inicial:
 | Conductas | 62 |
 | Movimientos de Karma | 166 |
 
-Los movimientos comprenden 158 negativos y 8 positivos. La carga se realiza sobre una copia temporal y se conserva una copia de seguridad en `backend/private_backups/` antes de publicar los datos validados.
+Los movimientos comprenden 158 negativos y 8 positivos. 
+La carga se realiza sobre una copia temporal y se conserva una copia de seguridad en `backend/private_backups/` antes de publicar los datos validados.
 
 ## 5. Comprobaciones opcionales
 
@@ -86,17 +100,23 @@ sqlite3 -readonly karma_fpgb.db 'PRAGMA integrity_check;'
 sqlite3 -readonly karma_fpgb.db 'PRAGMA foreign_key_check;'
 ```
 
-La revisión instalada debe coincidir con la que indique `alembic heads`. La integridad debe devolver `ok` y la comprobación de claves foráneas no debe devolver filas.
+La revisión instalada debe coincidir con la que indique `alembic heads`. 
+La integridad debe devolver `ok` y la comprobación de claves foráneas no debe devolver filas.
 
-El instalador registra evidencias en `~/evidencias-reproducibilidad.XXXXXXXX`, donde el sufijo se genera automáticamente. El archivo `03_versiones.txt` registra la revisión de Git o del ZIP, cuando está disponible y `04_validacion.txt` recoge la validación final de SQLite y Alembic.
+El instalador registra evidencias en `~/evidencias-reproducibilidad.XXXXXXXX`, donde el sufijo se genera automáticamente. 
+El archivo `03_versiones.txt` registra la revisión de Git o del ZIP, cuando está disponible y `04_validacion.txt` recoge la validación final de SQLite y Alembic.
 
 ## 6. Instalaciones existentes y resolución de incidencias
 
-Detén la aplicación antes de reinstalar dependencias o aplicar migraciones. Desde la raíz de la instalación, usa `bash instalar.sh --eval --sin-demo` para evaluación o `bash instalar.sh --dev --sin-demo` para desarrollo.
+Detén la aplicación antes de reinstalar dependencias o aplicar migraciones. 
+Desde la raíz de la instalación, usa `bash instalar.sh --eval --sin-demo` para evaluación o `bash instalar.sh --dev --sin-demo` para desarrollo.
 
-La opción `--sin-demo` omite la carga de demostración, pero instala dependencias y aplica migraciones. Realizar una copia de seguridad antes de intervenir en una instalación existente. El instalador comprueba si existen datos antes de permitir una nueva carga de demostración.
+La opción `--sin-demo` omite la carga de demostración, pero instala dependencias y aplica migraciones. 
+Realizar una copia de seguridad antes de intervenir en una instalación existente. 
+El instalador comprueba si existen datos antes de permitir una nueva carga de demostración.
 
-Los scripts de arranque autorizan los orígenes locales del modo seleccionado. Si necesitas personalizar la lista para un arranque local, exporta `KARMA_ALLOWED_ORIGINS` en la terminal antes de ejecutar el script.
+Los scripts de arranque autorizan los orígenes locales del modo seleccionado. 
+Si fuese necesario, exportaremos la variable `KARMA_ALLOWED_ORIGINS` en la terminal antes de ejecutar el script.
 
 Para consultar las opciones:
 
@@ -104,9 +124,7 @@ Para consultar las opciones:
 bash instalar.sh --help
 ```
 
-Si se produce un error, conservar el mensaje del terminal y las evidencias disponibles. No publicar contraseñas, archivos `.env`, bases de datos locales ni copias de seguridad.
-
-## 7. Documentación técnica
+## 7. Otra documentación técnica generada durante el desarrollo
 
 - [Instalación en Ubuntu-Evaluacion](docs/WSL_EVALUACION.md) y [entorno de trabajo en Ubuntu-Desarrollo](docs/WSL_DESARROLLO.md)
 - [Despliegue desde una copia local](docs/DEPLOY.md) y [servicios de desarrollo](docs/DESARROLLO.md)
