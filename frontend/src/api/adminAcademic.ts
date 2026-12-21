@@ -54,6 +54,7 @@ async function request(path: string, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 
     },
     body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
   })
+  if (response.status === 204) return null
   const type = response.headers.get('content-type') ?? ''
   const value: unknown = type.includes('application/json') ? await response.json() : null
   if (!response.ok) throw new Error(errorMessage(value, `Operación incompleta (HTTP ${response.status}).`))

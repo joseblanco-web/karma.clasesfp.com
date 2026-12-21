@@ -34,7 +34,10 @@ def test_delete_empty_group_audits_and_preserves_other_groups(admin_environment)
     assert e.client.delete(path, headers=ORIGIN_HEADERS).status_code == 403
     e.login_as(e.ids.admin, "ADMINISTRATOR")
     assert e.client.delete(path).status_code == 403
-    assert e.client.delete(path, headers=ORIGIN_HEADERS).status_code == 204
+    deleted = e.client.delete(path, headers=ORIGIN_HEADERS)
+    assert deleted.status_code == 204
+    assert deleted.content == b""
+    assert "content-type" not in deleted.headers
     assert e.client.delete(path, headers=ORIGIN_HEADERS).status_code == 404
 
     recreated = e.client.post("/api/admin/groups", json=payload, headers=ORIGIN_HEADERS)

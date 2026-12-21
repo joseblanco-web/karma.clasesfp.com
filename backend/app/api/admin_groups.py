@@ -8,6 +8,7 @@ from fastapi import (
     Depends,
     HTTPException,
     Query,
+    Response,
     Path,
     status,
 )
@@ -181,6 +182,7 @@ def deactivate_group_endpoint(
 @router.delete(
     "/{group_id}", summary="Eliminar un grupo sin vínculos",
     status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
     dependencies=[Depends(check_request_origin)],
     responses={
         404: {"description": "El grupo no existe."},
