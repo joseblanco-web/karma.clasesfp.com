@@ -43,7 +43,7 @@ function errorMessage(data: unknown, fallback: string): string {
 // La comprobación de permisos en el cliente orienta la interfaz. El servidor siempre valida el rol.
 const allowedPath = /^\/api\/admin\/(?:groups|students|enrollments|teaching-assignments|teaching_assignments|users)(?:\/\d+)?(?:\/(?:activate|deactivate))?$/
 
-async function request(path: string, method: 'GET' | 'POST' | 'PATCH' | 'PUT', body?: AcademicRecord): Promise<unknown> {
+async function request(path: string, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: AcademicRecord): Promise<unknown> {
   if (!allowedPath.test(path)) throw new Error('Ruta no autorizada para el cliente académico.')
   const response = await fetch(path, {
     method,
@@ -52,7 +52,7 @@ async function request(path: string, method: 'GET' | 'POST' | 'PATCH' | 'PUT', b
       'Content-Type': 'application/json',
       'X-Karma-Request': '1',
     },
-    body: method === 'GET' ? undefined : JSON.stringify(body ?? {}),
+    body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
   })
   const type = response.headers.get('content-type') ?? ''
   const value: unknown = type.includes('application/json') ? await response.json() : null
@@ -132,4 +132,11 @@ export async function setGroupActive(row: AcademicRecord): Promise<unknown> {
   return request(`/api/admin/groups/${id}/${action}`, 'POST', {
     expected_active: row.is_active,
   })
+}
+
+
+/** Elimina un grupo sin matrículas ni asignaciones docentes. */
+export async function deleteEmptyGroup(id: number): Promise<void> {
+  if (!Number.isSafeInteger(id) || id < 1) throw new Error('Grupo incorrecto.')
+  await request(`/api/admin/groups/${id}`, 'DELETE')
 }

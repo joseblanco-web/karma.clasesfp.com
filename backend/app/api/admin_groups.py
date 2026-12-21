@@ -18,10 +18,13 @@ from app.api.auth import check_request_origin
 from app.api.dependencies import get_db, require_roles
 
 from app.models import Group, User
-from app.schemas.group import GroupCreate, GroupRead, GroupUpdate
+from app.schemas.group import GroupCreate, GroupListItem, GroupRead, GroupUpdate
 
 from app.services.group_service import (
+    GROUP_CAN_BE_DELETED,
     create_group,
+    delete_empty_group,
+    GroupNotFoundError,
     update_group,
     set_group_active,
     GroupConflictError,
@@ -37,7 +40,7 @@ router = APIRouter(
 
 @router.get(
     "", summary="Listar grupos",
-    response_model=list[GroupRead],
+    response_model=list[GroupListItem],
 )
 def list_groups(
     academic_year: str | None = Query(default=None),
@@ -52,7 +55,7 @@ def list_groups(
 
     Entrada: academic_year, offset, limit."""
 
-    statement = select(Group)
+    statement = select(Group, GROUP_CAN_BE_DELETED.label("can_delete"))
 
     if academic_year is not None:
         statement = statement.where(
@@ -66,7 +69,10 @@ def list_groups(
         .limit(limit)
     )
 
-    return db.scalars(statement).all()
+    return [
+        GroupListItem(**GroupRead.model_validate(group).model_dump(), can_delete=can_delete)
+        for group, can_delete in db.execute(statement)
+    ]
 
 
 @router.post(
@@ -168,5 +174,27 @@ def deactivate_group_endpoint(
     Entrada: data, group_id."""
     try:
         return set_group_active(group_id, False, data.expected_active, admin.id)
+    except GroupConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+
+
+@router.delete(
+    "/{group_id}", summary="Eliminar un grupo sin vínculos",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(check_request_origin)],
+    responses={
+        404: {"description": "El grupo no existe."},
+        409: {"description": "El grupo no se puede borrar."},
+    },
+)
+def delete_group_endpoint(
+    group_id: int = Path(gt=0),
+    admin: User = Depends(require_roles("ADMINISTRATOR")),
+) -> None:
+    """Elimina un grupo sin matrículas ni asignaciones docentes."""
+    try:
+        delete_empty_group(group_id, admin.id)
+    except GroupNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from None
     except GroupConflictError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from None

@@ -75,3 +75,9 @@ class GroupRead(BaseModel):
     name: str
     academic_year: str
     is_active: bool
+
+
+class GroupListItem(GroupRead):
+    """Grupo y disponibilidad del borrado físico en el listado administrativo."""
+
+    can_delete: bool

@@ -368,6 +368,40 @@
         "title": "GroupCreate",
         "type": "object"
       },
+      "GroupListItem": {
+        "description": "Grupo y disponibilidad del borrado físico en el listado administrativo.",
+        "properties": {
+          "academic_year": {
+            "title": "Academic Year",
+            "type": "string"
+          },
+          "can_delete": {
+            "title": "Can Delete",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "academic_year",
+          "is_active",
+          "can_delete"
+        ],
+        "title": "GroupListItem",
+        "type": "object"
+      },
       "GroupRead": {
         "description": "Datos públicos de un grupo académico.",
         "properties": {
@@ -4147,7 +4181,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/GroupRead"
+                    "$ref": "#/components/schemas/GroupListItem"
                   },
                   "title": "Response List Groups Api Admin Groups Get",
                   "type": "array"
@@ -4292,6 +4326,88 @@
       }
     },
     "/api/admin/groups/{group_id}": {
+      "delete": {
+        "description": "Elimina un grupo sin matrículas ni asignaciones docentes.",
+        "operationId": "delete_group_endpoint_api_admin_groups__group_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Group Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Karma-Request",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Karma-Request"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Autenticación necesaria o sesión inválida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Permisos insuficientes o protección de origen"
+          },
+          "404": {
+            "description": "El grupo no existe."
+          },
+          "409": {
+            "description": "El grupo no se puede borrar."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Datos o parámetros inválidos"
+          }
+        },
+        "security": [
+          {
+            "KarmaSession": []
+          }
+        ],
+        "summary": "Eliminar un grupo sin vínculos",
+        "tags": [
+          "Gestión académica - Grupos"
+        ]
+      },
       "patch": {
         "description": "Cambia el nombre del grupo y conserva el curso y sus relaciones.\n\nEntrada: data, group_id.",
         "operationId": "update_group_endpoint_api_admin_groups__group_id__patch",

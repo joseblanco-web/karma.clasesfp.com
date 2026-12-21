@@ -5,13 +5,19 @@ Ref: TFG_JOSE_BLANCO-pec2-v4.pdf | Sec. 2.4, 2.7, 2.8 | CU15, RF04, BR02"""
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.db.session import SessionLocal
 from app.models import Group, SystemSettings, AuditLog
 from app.schemas.group import GroupCreate, GroupRead, GroupUpdate
-from app.models import Enrollment, TeachingAssignment
+
+
+GROUP_CAN_BE_DELETED = ~Group.enrollments.any() & ~Group.teaching_assignments.any()
+
+
+class GroupNotFoundError(Exception):
+    """El grupo solicitado ya no existe."""
 
 
 class GroupConflictError(Exception):
@@ -80,7 +86,13 @@ def create_group(
                     "en el curso académico indicado"
                 )
 
+            # No reutilizar un ID que siga identificado en la auditoría.
+            highest_group_id = db.scalar(select(func.max(Group.id))) or 0
+            highest_audited_id = db.scalar(select(func.max(AuditLog.entity_id)).where(
+                AuditLog.entity_type == "Group",
+            )) or 0
             group = Group(
+                id=max(highest_group_id, highest_audited_id) + 1,
                 name=data.name,
                 academic_year=data.academic_year,
             )
@@ -182,3 +194,41 @@ def set_group_active(
         result = GroupRead.model_validate(group)
         db.commit()
         return result
+
+
+def delete_empty_group(group_id: int, administrator_id: int) -> None:
+    """Elimina un grupo sin vínculos y audita la operación en la misma transacción."""
+    with SessionLocal.begin() as db:
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        group = db.get(Group, group_id)
+        if group is None:
+            raise GroupNotFoundError("El grupo no existe.")
+
+        previous = {
+            "name": group.name,
+            "academic_year": group.academic_year,
+            "is_active": group.is_active,
+        }
+        try:
+            deleted_id = db.scalar(
+                delete(Group)
+                .where(Group.id == group_id, GROUP_CAN_BE_DELETED)
+                .returning(Group.id)
+            )
+        except IntegrityError as exc:
+            raise GroupConflictError("La base de datos ha rechazado el borrado del grupo.") from exc
+
+        if deleted_id is None:
+            raise GroupConflictError(
+                "El grupo tiene matrículas o asignaciones docentes. Puedes desactivarlo."
+            )
+
+        db.add(AuditLog(
+            user_id=administrator_id,
+            action="UPDATE",
+            entity_type="Group",
+            entity_id=group_id,
+            created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+            old_values=previous,
+            new_values={"deleted": True},
+        ))

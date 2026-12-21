@@ -347,7 +347,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar un grupo sin vínculos
+         * @description Elimina un grupo sin matrículas ni asignaciones docentes.
+         */
+        delete: operations["delete_group_endpoint_api_admin_groups__group_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -1546,6 +1550,22 @@ export interface components {
         GroupCreate: {
             /** Academic Year */
             academic_year: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * GroupListItem
+         * @description Grupo y disponibilidad del borrado físico en el listado administrativo.
+         */
+        GroupListItem: {
+            /** Academic Year */
+            academic_year: string;
+            /** Can Delete */
+            can_delete: boolean;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
             /** Name */
             name: string;
         };
@@ -3387,7 +3407,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GroupRead"][];
+                    "application/json": components["schemas"]["GroupListItem"][];
                 };
             };
             /** @description Autenticación necesaria o sesión inválida */
@@ -3469,6 +3489,69 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["KarmaApiErrorResponse"];
                 };
+            };
+            /** @description Datos o parámetros inválidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_group_endpoint_api_admin_groups__group_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Karma-Request"?: string | null;
+            };
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Autenticación necesaria o sesión inválida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+            /** @description Permisos insuficientes o protección de origen */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+            /** @description El grupo no existe. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description El grupo no se puede borrar. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Datos o parámetros inválidos */
             422: {

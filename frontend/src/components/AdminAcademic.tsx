@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   academicId,
   academicText,
+  deleteEmptyGroup,
   listAcademicEntity,
   listAdminTeacherAccounts,
   setAcademicActive,
@@ -79,6 +80,7 @@ export default function AdminAcademic({ initialTab }: Props) {
   const [linkingId, setLinkingId] = useState<number | null>(null)
   const [editing, setEditing] = useState<Editor>(null)
   const [pendingToggle, setPendingToggle] = useState<number | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<AcademicRecord | null>(null)
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
   const [relatedNames, setRelatedNames] = useState<Record<string, Record<number, string>>>({})
@@ -173,6 +175,7 @@ export default function AdminAcademic({ initialTab }: Props) {
     setStatus('all')
     setSelectedId(null)
     setPendingToggle(null)
+    setPendingDelete(null)
     setNotice(null)
   }
 
@@ -181,6 +184,7 @@ export default function AdminAcademic({ initialTab }: Props) {
     setEditing(null)
     setSelectedId(null)
     setPendingToggle(null)
+    setPendingDelete(null)
     setNotice(message ?? null)
     setRevision((previous) => previous + 1)
   }
@@ -198,6 +202,20 @@ export default function AdminAcademic({ initialTab }: Props) {
       refresh('Estado actualizado correctamente.')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se ha podido actualizar el estado.')
+    } finally { setBusy(false) }
+  }
+
+  async function confirmDeleteGroup() {
+    if (tab !== 'groups' || !pendingDelete || busy) return
+    const id = academicId(pendingDelete)
+    if (id === null) return
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteEmptyGroup(id)
+      refresh('Grupo eliminado correctamente.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se ha podido eliminar el grupo.')
     } finally { setBusy(false) }
   }
 
@@ -265,6 +283,19 @@ export default function AdminAcademic({ initialTab }: Props) {
             <button type="button" className="button-secondary" disabled={busy} onClick={() => setPendingToggle(null)}>Cancelar</button>
             <button type="button" disabled={busy} onClick={() => void confirmToggle()}>
               {busy ? 'Guardando...' : 'Confirmar cambio'}
+            </button>
+          </div>
+        </AppDialog>
+      )}
+
+      {tab === 'groups' && pendingDelete && (
+        <AppDialog className="academic-confirm" label="Eliminar grupo" busy={busy} onDismiss={() => setPendingDelete(null)}>
+          {error && <p role="alert" className="error-message">{error}</p>}
+          <p>¿Eliminar definitivamente el grupo <strong>{displayValue(pendingDelete, 'name')}</strong> del curso {displayValue(pendingDelete, 'academic_year')}?</p>
+          <div className="academic-toolbar">
+            <button type="button" className="button-secondary" disabled={busy} onClick={() => setPendingDelete(null)}>Cancelar</button>
+            <button type="button" disabled={busy} onClick={() => void confirmDeleteGroup()}>
+              {busy ? 'Eliminando...' : 'Eliminar grupo'}
             </button>
           </div>
         </AppDialog>
@@ -357,6 +388,12 @@ export default function AdminAcademic({ initialTab }: Props) {
                               Matricular alumnado
                             </button>
                           )}
+                          {id !== null && tab === 'groups' && record.can_delete === true && (
+                            <button type="button" className="button-secondary" disabled={busy || editing !== null}
+                              onClick={() => { setSelectedId(null); setPendingToggle(null); setError(null); setPendingDelete(record) }}>
+                              Eliminar grupo
+                            </button>
+                          )}
                           {id !== null && config.canSetActive && typeof record.is_active === 'boolean' && (
                             <button type="button" className="button-secondary" disabled={busy || editing !== null}
                               onClick={() => { setSelectedId(null); setPendingToggle(id) }}>
@@ -375,7 +412,7 @@ export default function AdminAcademic({ initialTab }: Props) {
             <AppDialog className="academic-detail" label={`Ficha del registro #${academicId(selected)}`} onDismiss={() => setSelectedId(null)}>
               <div className="academic-toolbar"><h3>Ficha del registro #{academicId(selected)}</h3>
                 <button type="button" className="button-secondary" onClick={() => setSelectedId(null)}>Cerrar</button></div>
-              <dl>{Object.entries(selected).filter(([key]) => !['password', 'password_hash', 'session_version'].includes(key))
+              <dl>{Object.entries(selected).filter(([key]) => !['password', 'password_hash', 'session_version', 'can_delete'].includes(key))
                 .map(([key]) => <div key={key}><dt>{key}</dt><dd>{displayAcademicValue(selected, key)}</dd></div>)}</dl>
             </AppDialog>
           )}
