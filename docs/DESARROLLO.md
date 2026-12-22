@@ -87,6 +87,8 @@ El script inicia primero el backend y después el frontend, con los siguientes c
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
+Los comandos anteriores muestran los valores predeterminados. Para configurar otros puertos en los tres scripts, sigue [Puertos alternativos](../README.md#puertos-alternativos).
+
 Uvicorn utiliza `--reload` para recargar el backend cuando se modifica el código. Vite ejecuta el frontend en modo desarrollo y `--strictPort` impide seleccionar automáticamente otro puerto si el 5173 está ocupado.
 
 | Servicio | Dirección local |

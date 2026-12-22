@@ -16,6 +16,10 @@ case "$mode" in
     *) echo 'Uso: bash arrancar.sh [--dev | --eval]' >&2; exit 2 ;;
 esac
 
+source "$project_dir/tools/runtime_ports.sh"
+karma_read_ports "$mode"
+export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-$(karma_default_origins "$mode")}"
+
 if [[ $mode == --eval && ( ! -s "$frontend_dir/dist/index.html" || ! -d "$frontend_dir/dist/assets" ) ]]; then
     echo 'Falta frontend/dist. Extrae el ZIP de evaluación o compila el frontend.' >&2
     exit 1
@@ -28,11 +32,10 @@ if [[ ! -x "$backend_dir/.venv/bin/python" ||
 fi
 
 if [[ $mode == --eval ]]; then
-    echo 'Iniciando Karma FPGB en http://127.0.0.1:8000. Pulsa Ctrl+C para detenerlo.'
+    printf 'Iniciando Karma FPGB en http://127.0.0.1:%s. Pulsa Ctrl+C para detenerlo.\n' "$KARMA_BACKEND_PORT"
     cd "$backend_dir"
     export KARMA_SERVE_FRONTEND=1
-    export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-http://127.0.0.1:8000,http://localhost:8000}"
-    exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+    exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$KARMA_BACKEND_PORT"
 fi
 
 if [[ ! -x "$frontend_dir/node_modules/.bin/vite" ]]; then
@@ -41,7 +44,6 @@ if [[ ! -x "$frontend_dir/node_modules/.bin/vite" ]]; then
 fi
 export KARMA_SERVE_FRONTEND=0
 export KARMA_RUNTIME_MODE=development
-export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000}"
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     set +u
@@ -65,15 +67,15 @@ trap stop_servers EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-printf 'Iniciando Karma FPGB en http://127.0.0.1:5173. Pulsa Ctrl+C para detenerlo.\n'
+printf 'Iniciando Karma FPGB en http://127.0.0.1:%s. Pulsa Ctrl+C para detenerlo.\n' "$KARMA_FRONTEND_PORT"
 (
     cd "$backend_dir"
-    exec .venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+    exec .venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port "$KARMA_BACKEND_PORT"
 ) &
 server_groups+=("-$!")
 (
     cd "$frontend_dir"
-    exec npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+    exec npm run dev -- --host 127.0.0.1 --port "$KARMA_FRONTEND_PORT" --strictPort
 ) &
 server_groups+=("-$!")
 

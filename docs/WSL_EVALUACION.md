@@ -2,6 +2,8 @@
 
 Esta instalación ejecuta el ZIP de evaluación en Ubuntu 24.04 sobre WSL 2. La aplicación, la API y su documentación estarán disponibles en el puerto 8000 de Windows.
 
+Si los puertos predeterminados están ocupados, consulta [cómo elegir puertos alternativos](../README.md#puertos-alternativos).
+
 ## Crear la distribución
 
 En PowerShell, con WSL ya instalado:

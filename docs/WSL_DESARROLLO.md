@@ -2,6 +2,8 @@
 
 Esta instalación utiliza Ubuntu 24.04 sobre WSL 2, Vite en el puerto 5173 y FastAPI en el 8000. El repositorio, el entorno Python y la base SQLite residen en el sistema de archivos de Ubuntu-Desarrollo.
 
+Si los puertos predeterminados están ocupados, consulta [cómo elegir puertos alternativos](../README.md#puertos-alternativos).
+
 ## Crear la distribución
 
 En PowerShell, con WSL ya instalado:

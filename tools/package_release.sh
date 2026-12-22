@@ -66,6 +66,7 @@ with ZipFile(archive) as release:
         "backend/app/main.py", "backend/alembic.ini", "backend/migrations/env.py",
         "backend/requirements.txt", "frontend/package-lock.json",
         "frontend/dist/index.html", "instalar.sh", "arrancar.sh", "README.md",
+        "tools/runtime_ports.sh",
         "REVISION", "tools/karma_dades_inicials_anonimizado.xlsx",
         "tools/itaca_anonimizado.xlsx",
     }

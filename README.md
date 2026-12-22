@@ -8,7 +8,7 @@ Ambos modos comparten el código, la API, SQLite y las migraciones de Alembic.
 
 - Distribución Linux, preferiblemente Ubuntu 24.04 LTS, nativo, VM o en WSL 2.
 - Conexión a Internet para instalar las dependencias y acceso a `sudo`.
-- Puerto TCP 8000 libre. El modo desarrollo también requiere el puerto 5173.
+- Un puerto TCP libre para FastAPI y, en desarrollo, otro para Vite. Los valores [predeterminados](#puertos-alternativos) son 8000 y 5173, respectivamente.
 
 El instalador prepara Python 3.12 y el entorno virtual del backend. 
 El modo desarrollo también prepara Node.js 22 y las dependencias del frontend.
@@ -54,6 +54,34 @@ bash arrancar.sh --dev
 
 [aplicación en Vite](http://127.0.0.1:5173/). Vite aplica los cambios del frontend y redirige `/api` a Uvicorn, que recarga los cambios del backend. Si se omite `--sin-demo` en una instalación nueva se cargaran los datos de demostración. 
 La [guía de desarrollo](docs/DESARROLLO.md) explica cómo gestionar los servidores en segundo plano.
+
+### Puertos alternativos
+
+Desde Bash y en la carpeta del proyecto, exporta los puertos libres antes de instalar o arrancar. Repite los valores al abrir otra terminal. Para volver a los predeterminados, ejecuta `unset KARMA_BACKEND_PORT KARMA_FRONTEND_PORT`.
+
+**Evaluación** utiliza solo el puerto del backend. La instalación predeterminada carga los datos de demostración en una base nueva.
+
+~~~bash
+export KARMA_BACKEND_PORT=8081
+bash instalar.sh --eval
+bash arrancar.sh --eval
+~~~
+
+Abre la [aplicación en evaluación](http://127.0.0.1:8081/).
+
+**Desarrollo** utiliza dos puertos distintos.
+
+~~~bash
+export KARMA_BACKEND_PORT=8081 KARMA_FRONTEND_PORT=5174
+bash instalar.sh --dev --sin-demo
+bash arrancar.sh --dev
+~~~
+
+Abre la [aplicación en desarrollo](http://127.0.0.1:5174/) o la [documentación de la API](http://127.0.0.1:8081/docs). Para arrancar en segundo plano desde esa terminal, usa `bash desarrollo.sh start`. Detén los procesos en ejecución antes de cambiar sus puertos.
+
+El instalador solo se necesita para preparar el entorno. En una instalación existente basta con exportar las variables y arrancar. Vite ajusta el destino del proxy y los lanzadores autorizan por defecto los orígenes locales correspondientes. Si exportas `KARMA_ALLOWED_ORIGINS` expresamente, incluye en esa lista el origen con el puerto que utilices.
+
+### Generar una entrega
 
 Para generar una entrega, se dispone del siguiente script:
 

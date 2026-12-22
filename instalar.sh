@@ -36,13 +36,11 @@ else
     [[ $mode == --dev ]] || fail 'Extrae el ZIP de evaluación y ejecuta su instalar.sh.'
     [[ ! -e "$project" && ! -L "$project" ]] || fail "Ya existe $project. Ejecutar su instalar.sh desde el repositorio."
 fi
-port_filter='sport = :8000'
 packages=(ca-certificates python3 python3.12-venv python3-pip python3-dev build-essential sqlite3 iproute2 util-linux)
 if [[ $mode == --eval ]]; then
     [[ -s "$project/frontend/dist/index.html" && -d "$project/frontend/dist/assets" ]] ||
         fail 'Falta frontend/dist. Extrae el ZIP de evaluación o compila el frontend.'
 else
-    port_filter='sport = :8000 or sport = :5173'
     packages+=(git curl)
 fi
 evidence=$(mktemp -d "$HOME/evidencias-reproducibilidad.XXXXXXXX")
@@ -91,11 +89,18 @@ if (( clone )); then
 fi
 cd "$project"
 [[ -f backend/requirements.txt && -f frontend/package-lock.json ]] || fail 'Faltan archivos del proyecto.'
+source "$project/tools/runtime_ports.sh"
+karma_read_ports "$mode"
+export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-$(karma_default_origins "$mode")}"
+port_filter="sport = :$KARMA_BACKEND_PORT"
+if [[ $mode == --dev ]]; then
+    port_filter+=" or sport = :$KARMA_FRONTEND_PORT"
+fi
 command -v ss >/dev/null
 command -v flock >/dev/null
 exec 9>backend/.datos_demo.lock
 flock -n 9 || fail 'Otra instalación está en ejecución'
-[[ -z $(ss -H -ltn "$port_filter") ]] || fail 'Detener la aplicación antes de instalar.'
+[[ -z $(ss -H -ltn "$port_filter") ]] || fail "Libera los puertos configurados antes de instalar ($port_filter)."
 # No intentar una carga inicial sobre una base existente con datos.
 if (( demo )) && [[ -s backend/karma_fpgb.db ]]; then
     python3 - backend/karma_fpgb.db <<'CHECK'
@@ -128,12 +133,13 @@ if [[ ! -e .env ]]; then
     (
         umask 077
         .venv/bin/python - <<'PY'
+from os import environ
 from pathlib import Path
 from secrets import token_urlsafe
 
 with Path(".env").open("x", encoding="utf-8") as env:
     env.write(f"KARMA_SESSION_SECRET={token_urlsafe(48)}\n")
-    env.write("KARMA_ALLOWED_ORIGINS=http://127.0.0.1:5173,http://127.0.0.1:8000\n")
+    env.write(f"KARMA_ALLOWED_ORIGINS={environ['KARMA_ALLOWED_ORIGINS']}\n")
 PY
     )
 fi
@@ -299,4 +305,12 @@ dpkg-query -W > "$evidence/02_paquetes-finales.txt"
         git rev-parse HEAD
     fi
 } | tee "$evidence/03_versiones.txt"
-printf '\nInstalación completada. Evidencias: %s\n  cd "%s"\n  bash arrancar.sh %s\n' "$evidence" "$project" "$mode"
+printf '\nInstalación completada. Evidencias: %s\n  cd "%s"\n' "$evidence" "$project"
+if [[ $KARMA_BACKEND_PORT != 8000 || ( $mode == --dev && $KARMA_FRONTEND_PORT != 5173 ) ]]; then
+    printf '  export KARMA_BACKEND_PORT=%s' "$KARMA_BACKEND_PORT"
+    if [[ $mode == --dev ]]; then
+        printf ' KARMA_FRONTEND_PORT=%s' "$KARMA_FRONTEND_PORT"
+    fi
+    printf '\n'
+fi
+printf '  bash arrancar.sh %s\n' "$mode"
