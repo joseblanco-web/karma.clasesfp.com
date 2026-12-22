@@ -681,6 +681,26 @@ export interface paths {
         patch: operations["patch_system_api_admin_system_settings_patch"];
         trace?: never;
     };
+    "/api/admin/system-settings/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar métricas del entorno del servidor
+         * @description Entrega métricas agregadas sin renovar la sesión por el sondeo.
+         */
+        get: operations["read_system_metrics_api_admin_system_settings_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/teaching-assignments": {
         parameters: {
             query?: never;
@@ -1948,6 +1968,13 @@ export interface components {
              */
             password: string;
         };
+        /** MemoryMetrics */
+        MemoryMetrics: {
+            /** Available Bytes */
+            available_bytes: number;
+            /** Total Bytes */
+            total_bytes: number;
+        };
         /**
          * PasswordResetResult
          * @description Respuesta del restablecimiento con el identificador de cuenta y la contraseña temporal de entrega.
@@ -2126,6 +2153,32 @@ export interface components {
             /** Ranking Mode */
             ranking_mode?: ("NOMINAL" | "PSEUDONYMIZED" | "DISABLED") | null;
         };
+        /** SystemMetrics */
+        SystemMetrics: {
+            /** Backend Rss Bytes */
+            backend_rss_bytes: number | null;
+            /** Cpu Percent */
+            cpu_percent: number | null;
+            /**
+             * Deployment
+             * @enum {string}
+             */
+            deployment: "development" | "evaluation" | "caddy" | "backend";
+            /**
+             * Environment
+             * @enum {string}
+             */
+            environment: "linux" | "wsl";
+            /**
+             * Measured At
+             * Format: date-time
+             */
+            measured_at: string;
+            memory: components["schemas"]["MemoryMetrics"] | null;
+            /** Processes Visible */
+            processes_visible: number | null;
+            tcp: components["schemas"]["TcpMetrics"] | null;
+        };
         /**
          * SystemRead
          * @description Valores de la configuración global que devuelve la API.
@@ -2142,6 +2195,17 @@ export interface components {
              * @enum {string}
              */
             ranking_mode: "NOMINAL" | "PSEUDONYMIZED" | "DISABLED";
+        };
+        /** TcpMetrics */
+        TcpMetrics: {
+            /** Established */
+            established: number;
+            /** Includes Ipv6 */
+            includes_ipv6: boolean;
+            /** Listening */
+            listening: number;
+            /** Other */
+            other: number;
         };
         /**
          * TeacherBehaviorRead
@@ -4771,6 +4835,44 @@ export interface operations {
             };
             /** @description Datos o parámetros inválidos */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+        };
+    };
+    read_system_metrics_api_admin_system_settings_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemMetrics"];
+                };
+            };
+            /** @description Autenticación necesaria o sesión inválida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+            /** @description Permisos insuficientes o protección de origen */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

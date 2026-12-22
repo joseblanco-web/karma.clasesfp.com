@@ -34,16 +34,8 @@ def get_db():
         yield db
 
 
-def get_authenticated_user(
-    request: Request,
-    response: Response,
-    db: Session = Depends(get_db),
-    auth_cookie: str | None = Security(karma_session_cookie),
-) -> User:
-    """Verifica cookie, usuario, versión y revocación individual.
-
-    Entrada: auth_cookie.
-    Devuelve User."""
+def get_session_user(db: Session, auth_cookie: str | None) -> tuple[User, int, str]:
+    """Valida la sesión sin renovar su actividad."""
     token = auth_cookie
     session_data = read_session(token) if token else None
 
@@ -67,16 +59,38 @@ def get_authenticated_user(
     if persisted is None:
         raise HTTPException(401, detail="Sesión no válida o caducada")
 
+    return user, session_data.issued_at, session_data.secret
+
+
+def require_metrics_admin(
+    db: Session = Depends(get_db),
+    auth_cookie: str | None = Security(karma_session_cookie),
+) -> None:
+    """Restringe el sondeo automático a administradores con sesión vigente."""
+    user, _, _ = get_session_user(db, auth_cookie)
+    if user.role != "ADMINISTRATOR" or user.must_change_password:
+        raise HTTPException(403, detail="Permisos insuficientes")
+
+
+def get_authenticated_user(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    auth_cookie: str | None = Security(karma_session_cookie),
+) -> User:
+    """Valida la sesión y renueva la actividad para las operaciones normales."""
+    user, issued_at, secret = get_session_user(db, auth_cookie)
+
     # Renovar actividad sin extender las ocho horas absolutas.
     refreshed = create_session(
         user_id=user.id,
         session_version=user.session_version,
-        secret=session_data.secret,
-        issued_at=session_data.issued_at,
+        secret=secret,
+        issued_at=issued_at,
     )
     remaining = max(1, min(
         SESSION_ABSOLUTE_SECONDS,
-        session_data.issued_at + SESSION_ABSOLUTE_SECONDS - int(time()),
+        issued_at + SESSION_ABSOLUTE_SECONDS - int(time()),
     ))
     response.set_cookie(
         key=SESSION_COOKIE_NAME,

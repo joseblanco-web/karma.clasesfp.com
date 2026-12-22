@@ -5,13 +5,14 @@ Consulta y edición controlada de las preferencias globales sin avanzar el curso
 Ref: TFG_JOSE_BLANCO-pec2-v4.pdf | Sec. 2.4, 2.8 | CU20, RF34, RF42, BR07, BR18, BR20, RNF16"""
 from datetime import datetime, timezone
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 from app.api.auth import check_request_origin
-from app.api.dependencies import get_db, require_roles
+from app.api.dependencies import get_db, require_metrics_admin, require_roles
 from app.models import AuditLog, SystemSettings, User
+from app.services.system_metrics import SystemMetrics, collect_system_metrics
 
 router = APIRouter(prefix='/api/admin/system-settings', tags=['Administración - Configuración'])
 
@@ -104,3 +105,15 @@ def patch_system(data: SystemChanges, db: Session = Depends(get_db),
     db.commit()
     db.refresh(settings)
     return settings
+
+
+@router.get(
+    "/metrics",
+    summary="Consultar métricas del entorno del servidor",
+    response_model=SystemMetrics,
+    dependencies=[Depends(require_metrics_admin)],
+)
+def read_system_metrics(response: Response) -> SystemMetrics:
+    """Entrega métricas agregadas sin renovar la sesión por el sondeo."""
+    response.headers["Cache-Control"] = "no-store"
+    return collect_system_metrics()

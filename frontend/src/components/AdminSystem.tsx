@@ -1,4 +1,5 @@
 import AppDialog from './AppDialog'
+import AdminHostMetrics from './AdminHostMetrics'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { adminSystemConfig } from '../api/adminSystemConfig'
@@ -121,6 +122,8 @@ export default function AdminSystem() {
 
       {error && !confirmSave && !confirmBackup && <p role="alert" className="error-message">{error}</p>}
       {info && <p role="status" className="system-notice">{info}</p>}
+
+      <AdminHostMetrics />
 
       <section className="system-card">
         <h3>Parámetros generales</h3>
