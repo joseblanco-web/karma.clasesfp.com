@@ -6,7 +6,6 @@ Ref: TFG_JOSE_BLANCO-pec2-v4.pdf | Sec. 2.4, 2.8 | CU15, RF04, BR02"""
 from fastapi import (
     APIRouter,
     Depends,
-    HTTPException,
     Query,
     Response,
     Path,
@@ -19,6 +18,7 @@ from app.api.auth import check_request_origin
 from app.api.dependencies import get_db, require_roles
 
 from app.models import Group, User
+from app.core.error_handlers import LocalizedHTTPError
 from app.schemas.group import GroupCreate, GroupListItem, GroupRead, GroupUpdate
 
 from app.services.group_service import (
@@ -99,16 +99,10 @@ def create_group_endpoint(
         )
 
     except GroupConflictError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail=str(exc),
-        ) from None
+        raise LocalizedHTTPError(409, exc) from None
 
     except GroupConfigurationError as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=str(exc),
-        ) from None
+        raise LocalizedHTTPError(500, exc) from None
 
 
 @router.patch(
@@ -127,7 +121,7 @@ def update_group_endpoint(
     try:
         return update_group(group_id, data, admin.id)
     except GroupConflictError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from None
+        raise LocalizedHTTPError(409, exc) from None
 
 
 from pydantic import BaseModel, ConfigDict
@@ -157,7 +151,7 @@ def activate_group_endpoint(
     try:
         return set_group_active(group_id, True, data.expected_active, admin.id)
     except GroupConflictError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from None
+        raise LocalizedHTTPError(409, exc) from None
 
 
 @router.post(
@@ -176,7 +170,7 @@ def deactivate_group_endpoint(
     try:
         return set_group_active(group_id, False, data.expected_active, admin.id)
     except GroupConflictError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from None
+        raise LocalizedHTTPError(409, exc) from None
 
 
 @router.delete(
@@ -197,6 +191,6 @@ def delete_group_endpoint(
     try:
         delete_empty_group(group_id, admin.id)
     except GroupNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from None
+        raise LocalizedHTTPError(404, exc) from None
     except GroupConflictError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from None
+        raise LocalizedHTTPError(409, exc) from None

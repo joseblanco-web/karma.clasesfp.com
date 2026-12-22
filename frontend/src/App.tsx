@@ -1,3 +1,5 @@
+import { usePilotTranslation } from './i18n'
+import LanguageSelector from './components/LanguageSelector'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -14,13 +16,14 @@ import RoleDashboard from './components/RoleDashboard'
 import './App.css'
 
 function App() {
+  const { t, formatError } = usePilotTranslation()
   const [user, setUser] = useState<AuthUser | null>(null)
   const [checking, setChecking] = useState(true)
   const [busy, setBusy] = useState(false)
   const [showPasswordForm, setShowPasswordForm] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | Error | null>(null)
 
   useEffect(() => {
     let active = true
@@ -40,6 +43,16 @@ function App() {
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const emailInput = event.currentTarget.elements.namedItem('email')
+    if (emailInput instanceof HTMLInputElement && !emailInput.validity.valid) {
+      setError('Introduce un correo electrónico válido.')
+      emailInput.focus()
+      return
+    }
+    if (!password) {
+      setError('Introduce la contraseña.')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -48,7 +61,7 @@ function App() {
       setPassword('')
       setShowPasswordForm(false)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Error inesperado.')
+      setError(cause instanceof Error ? cause : 'Error inesperado.')
     } finally {
       setBusy(false)
     }
@@ -64,7 +77,7 @@ function App() {
       setPassword('')
       setShowPasswordForm(false)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se ha podido cerrar la sesión.')
+      setError(cause instanceof Error ? cause : 'No se ha podido cerrar la sesión.')
     } finally {
       setBusy(false)
     }
@@ -96,7 +109,7 @@ function App() {
   if (checking) {
     return (
       <main className="app-shell">
-        <section className="auth-card"><h1>Karma FPGB</h1><p role="status">Comprobando la sesión...</p></section>
+        <section className="auth-card"><h1>Karma FPGB</h1><p role="status">{t('session_check')}</p></section>
       </main>
     )
   }
@@ -106,6 +119,7 @@ function App() {
     return (
       <main className="app-shell">
         <div className="password-stack">
+          <LanguageSelector />
           <ChangePasswordForm
             required={user.must_change_password}
             onSubmit={handlePasswordChange}
@@ -118,10 +132,10 @@ function App() {
               disabled={busy}
               onClick={() => void handleLogout()}
             >
-              Cerrar sesión
+              {t('sign_out')}
             </button>
           )}
-          {error && <p className="error-message" role="alert">{error}</p>}
+          {error && <p className="error-message" role="alert">{formatError(error)}</p>}
         </div>
       </main>
     )
@@ -133,7 +147,7 @@ function App() {
       <RoleDashboard
         user={user}
         busy={busy}
-        error={error}
+        error={error ? formatError(error) : null}
         onLogout={() => void handleLogout()}
         onChangePassword={() => {
           setError(null)
@@ -150,24 +164,25 @@ function App() {
       <section className="auth-card">
         <div className="brand-mark" aria-hidden="true">K</div>
         <h1>Karma FPGB</h1>
-        <p className="subtitle">Plataforma de gestión de Karma</p>
-        <form onSubmit={(event) => void handleLogin(event)}>
-          <h2>Iniciar sesión</h2>
-          <label htmlFor="email">Correo electrónico</label>
+        <LanguageSelector />
+        <p className="subtitle">{t('platform')}</p>
+        <form noValidate onSubmit={(event) => void handleLogin(event)}>
+          <h2>{t('login')}</h2>
+          <label htmlFor="email">{t('email')}</label>
           <input
             id="email" type="email" autoComplete="username"
             value={email} onChange={(event) => setEmail(event.target.value)}
             required disabled={busy}
           />
-          <label htmlFor="password">Contraseña</label>
+          <label htmlFor="password">{t('password')}</label>
           <input
             id="password" type="password" autoComplete="current-password"
             value={password} onChange={(event) => setPassword(event.target.value)}
             required disabled={busy}
           />
-          <button type="submit" disabled={busy}>{busy ? 'Validando...' : 'Entrar'}</button>
+          <button type="submit" disabled={busy}>{busy ? t('signing_in') : t('sign_in')}</button>
         </form>
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && <p className="error-message" role="alert">{formatError(error)}</p>}
       </section>
     </main>
   )

@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
+from app.core.error_handlers import LocalizedError
 from app.db.session import SessionLocal
 from app.models import Group, SystemSettings, AuditLog
 from app.schemas.group import GroupCreate, GroupRead, GroupUpdate
@@ -16,16 +17,16 @@ from app.schemas.group import GroupCreate, GroupRead, GroupUpdate
 GROUP_CAN_BE_DELETED = ~Group.enrollments.any() & ~Group.teaching_assignments.any()
 
 
-class GroupNotFoundError(Exception):
+class GroupNotFoundError(LocalizedError):
     """El grupo solicitado ya no existe."""
 
 
-class GroupConflictError(Exception):
+class GroupConflictError(LocalizedError):
     """Error de dominio que interrumpe la operación de identidad del grupo, curso académico y estado operativo."""
     pass
 
 
-class GroupConfigurationError(Exception):
+class GroupConfigurationError(LocalizedError):
     """Error de dominio que interrumpe la operación de identidad del grupo, curso académico y estado operativo."""
     pass
 
@@ -48,7 +49,7 @@ def create_group(
 
             if settings is None:
                 raise GroupConfigurationError(
-                    "No existe configuración del sistema"
+                    "No existe configuración del sistema", code="GROUP_CONFIGURATION"
                 )
 
             # Solo se permite crear grupos del curso
@@ -70,7 +71,7 @@ def create_group(
             if data.academic_year not in allowed_years:
                 raise GroupConflictError(
                     "Solo pueden crearse grupos del "
-                    "curso actual o del siguiente"
+                    "curso actual o del siguiente", code="GROUP_YEAR"
                 )
 
             existing = db.scalar(
@@ -83,7 +84,7 @@ def create_group(
             if existing is not None:
                 raise GroupConflictError(
                     "Ya existe un grupo con ese nombre "
-                    "en el curso académico indicado"
+                    "en el curso académico indicado", code="GROUP_DUPLICATE"
                 )
 
             # No reutilizar un ID que siga identificado en la auditoría.
@@ -123,7 +124,7 @@ def create_group(
     except IntegrityError as exc:
         raise GroupConflictError(
             "La base de datos ha rechazado "
-            "la creación del grupo"
+            "la creación del grupo", code="GROUP_CREATE_REJECTED"
         ) from exc
 
 
@@ -136,7 +137,7 @@ def update_group(group_id: int, data: GroupUpdate, administrator_id: int) -> Gro
             db.connection().exec_driver_sql("BEGIN IMMEDIATE")
             group = db.get(Group, group_id)
             if group is None:
-                raise GroupConflictError("El grupo no existe.")
+                raise GroupConflictError("El grupo no existe.", code="GROUP_NOT_FOUND")
             if group.name == data.name:
                 return GroupRead.model_validate(group)
             collision = db.scalar(select(Group.id).where(
@@ -145,7 +146,7 @@ def update_group(group_id: int, data: GroupUpdate, administrator_id: int) -> Gro
                 Group.id != group_id,
             ))
             if collision is not None:
-                raise GroupConflictError("Ya existe un grupo con ese nombre en el mismo curso.")
+                raise GroupConflictError("Ya existe un grupo con ese nombre en el mismo curso.", code="GROUP_DUPLICATE")
             previous_name = group.name
             group.name = data.name
             db.add(AuditLog(
@@ -161,7 +162,7 @@ def update_group(group_id: int, data: GroupUpdate, administrator_id: int) -> Gro
             db.commit()
             return result
     except IntegrityError as exc:
-        raise GroupConflictError("Ya existe un grupo con ese nombre en el mismo curso.") from exc
+        raise GroupConflictError("Ya existe un grupo con ese nombre en el mismo curso.", code="GROUP_DUPLICATE") from exc
 
 
 def set_group_active(
@@ -174,9 +175,9 @@ def set_group_active(
         db.connection().exec_driver_sql("BEGIN IMMEDIATE")
         group = db.get(Group, group_id)
         if group is None:
-            raise GroupConflictError("El grupo no existe.")
+            raise GroupConflictError("El grupo no existe.", code="GROUP_NOT_FOUND")
         if group.is_active != expected_active:
-            raise GroupConflictError("El estado del grupo ha cambiado. Actualiza la lista.")
+            raise GroupConflictError("El estado del grupo ha cambiado. Actualiza la lista.", code="GROUP_CHANGED")
         if group.is_active == active:
             return GroupRead.model_validate(group)
         # No hay bajas en cascada. Las relaciones conservan su estado y su historial.
@@ -202,7 +203,7 @@ def delete_empty_group(group_id: int, administrator_id: int) -> None:
         db.connection().exec_driver_sql("BEGIN IMMEDIATE")
         group = db.get(Group, group_id)
         if group is None:
-            raise GroupNotFoundError("El grupo no existe.")
+            raise GroupNotFoundError("El grupo no existe.", code="GROUP_NOT_FOUND")
 
         previous = {
             "name": group.name,
@@ -216,11 +217,11 @@ def delete_empty_group(group_id: int, administrator_id: int) -> None:
                 .returning(Group.id)
             )
         except IntegrityError as exc:
-            raise GroupConflictError("La base de datos ha rechazado el borrado del grupo.") from exc
+            raise GroupConflictError("La base de datos ha rechazado el borrado del grupo.", code="GROUP_DELETE_REJECTED") from exc
 
         if deleted_id is None:
             raise GroupConflictError(
-                "El grupo tiene matrículas o asignaciones docentes. Puedes desactivarlo."
+                "El grupo tiene matrículas o asignaciones docentes. Puedes desactivarlo.", code="GROUP_HAS_DEPENDENCIES"
             )
 
         db.add(AuditLog(

@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -90,6 +91,7 @@ export default function LevelIntervalsEditor({
   onCancel: () => void
   onSaved: () => void
 }) {
+  const { t, label, formatError } = usePilotTranslation()
   const [levels, setLevels] = useState<Existing[]>(() => initialRows(rows))
   const [additions, setAdditions] = useState<Addition[]>([])
   const [busy, setBusy] = useState(false)
@@ -139,22 +141,22 @@ export default function LevelIntervalsEditor({
   }
 
   return (
-    <AppDialog className="catalog-editor" label="Edición conjunta de los intervalos de karma" busy={busy} onDismiss={onCancel}>
-      <h3>Editar intervalos conjuntamente</h3>
+    <AppDialog className="catalog-editor" label={t('intervals.dialog')} busy={busy} onDismiss={onCancel}>
+      <h3>{t('intervals.title')}</h3>
       <p className="catalog-hint">
-        Deja en blanco el mínimo del primer nivel y el máximo del último. Los límites se actualizan en una sola operación.
+        {t('intervals.help')}
       </p>
       <form onSubmit={(event) => void save(event)}>
         <div className="catalog-table-wrap">
           <table className="catalog-table">
-            <thead><tr><th>Nivel</th><th>Mínimo</th><th>Máximo</th></tr></thead>
+            <thead><tr><th>{t('intervals.level')}</th><th>{t('intervals.minimum')}</th><th>{t('intervals.maximum')}</th></tr></thead>
             <tbody>
               {levels.map((row) => <tr key={row.id}>
                 <td>{row.name}</td>
-                <td><input type="number" step="1" aria-label={`Mínimo de ${row.name}`}
+                <td><input type="number" step="1" aria-label={t('intervals.rowMin', { name: row.name })}
                   value={row.minimum} disabled={busy}
                   onChange={(event) => editRow(row.id, 'minimum', event.target.value)}/></td>
-                <td><input type="number" step="1" aria-label={`Máximo de ${row.name}`}
+                <td><input type="number" step="1" aria-label={t('intervals.rowMax', { name: row.name })}
                   value={row.maximum} disabled={busy}
                   onChange={(event) => editRow(row.id, 'maximum', event.target.value)}/></td>
               </tr>)}
@@ -162,13 +164,13 @@ export default function LevelIntervalsEditor({
           </table>
         </div>
         {additions.map((item, i) => <fieldset className="catalog-form-grid" key={i} disabled={busy}>
-          <legend>Nivel nuevo {i + 1}</legend>
+          <legend>{t('intervals.new', { number: i + 1 })}</legend>
           {([
             ['name', 'Nombre'], ['indicator', 'Indicador visual'],
-            ['minimum', 'Mínimo'], ['maximum', 'Máximo'],
+            ['minimum', t('intervals.minimum')], ['maximum', t('intervals.maximum')],
             ['description', 'Descripción'], ['privileges', 'Privilegios'],
-          ] as const).map(([key, label]) => <label key={key}>
-            {label}
+          ] as const).map(([key, fieldLabel]) => <label key={key}>
+            {label(fieldLabel)}
             <input type={key === 'minimum' || key === 'maximum' ? 'number' : 'text'}
               step={key === 'minimum' || key === 'maximum' ? 1 : undefined}
               maxLength={key === 'name' ? 100 : key === 'indicator' ? 50 : key === 'description' ? 500 : 1000}
@@ -180,18 +182,18 @@ export default function LevelIntervalsEditor({
           </label>)}
           <button type="button" className="button-secondary" disabled={busy}
             onClick={() => setAdditions((current) => current.filter((_, j) => i !== j))}>
-            Descartar nivel nuevo
+            {t('intervals.remove')}
           </button>
         </fieldset>)}
         <div className="catalog-actions">
           <button type="button" className="button-secondary" disabled={busy}
             onClick={() => setAdditions((current) => [...current, emptyAddition()])}>
-            + Añadir nivel
+            {t('intervals.add')}
           </button>
-          <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>Cancelar</button>
-          <button type="submit" disabled={busy}>{busy ? 'Guardando...' : 'Validar y guardar todos los intervalos'}</button>
+          <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>{t('intervals.cancel')}</button>
+          <button type="submit" disabled={busy}>{busy ? t('intervals.saving') : t('intervals.save')}</button>
         </div>
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && <p className="error-message" role="alert">{formatError(error)}</p>}
       </form>
     </AppDialog>
   )

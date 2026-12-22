@@ -6,7 +6,6 @@ Ref: TFG_JOSE_BLANCO-pec2-v4.pdf | Sec. 2.4, 2.8 | CU17, RF32, RF33, BR06"""
 from fastapi import (
     APIRouter,
     Depends,
-    HTTPException,
     Query,
     Response,
     status,
@@ -19,6 +18,7 @@ from app.api.auth import check_request_origin
 from app.api.dependencies import get_db, require_roles
 
 from app.models import Group, TeachingAssignment, User
+from app.core.error_handlers import LocalizedHTTPError
 
 from app.schemas.teaching_assignment import (
     TeachingAssignmentCreate,
@@ -57,10 +57,7 @@ def assignment_http_error(exc: Exception):
     else:
         raise exc
 
-    return HTTPException(
-        status_code=code,
-        detail=str(exc),
-    )
+    return LocalizedHTTPError(code, exc)
 
 
 @router.get(
@@ -148,10 +145,7 @@ def get_assignment(
     )
 
     if assignment is None:
-        raise HTTPException(
-            status_code=404,
-            detail="La asignación no existe",
-        )
+        raise LocalizedHTTPError(404, AssignmentNotFoundError("La asignación no existe", code="ASSIGNMENT_NOT_FOUND"))
 
     return assignment
 

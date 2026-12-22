@@ -1,4 +1,5 @@
 /** Acceso a grupos, estudiantes, matrículas y asignaciones docentes. Normaliza los listados y prepara el estado esperado para las operaciones que lo admiten. */
+import { PilotRequestError } from '../i18n'
 import type { AcademicAction, AcademicEntityKey } from './adminAcademicConfig'
 import { academicEntities } from './adminAcademicConfig'
 
@@ -57,7 +58,18 @@ async function request(path: string, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 
   if (response.status === 204) return null
   const type = response.headers.get('content-type') ?? ''
   const value: unknown = type.includes('application/json') ? await response.json() : null
-  if (!response.ok) throw new Error(errorMessage(value, `Operación incompleta (HTTP ${response.status}).`))
+  if (!response.ok) {
+    const error = isRecord(value) && isRecord(value.error) ? value.error : null
+    const code = error?.code
+    const fields = error?.fields
+    const invalidYear = Array.isArray(fields) && fields.some(field =>
+      isRecord(field) && typeof field.field === 'string' && field.field.endsWith('academic_year'))
+    const key = invalidYear ? 'invalid_year'
+      : response.status === 401 ? 'session_expired'
+      : response.status === 403 ? 'not_authorized'
+      : typeof code === 'string' ? 'error_' + code : undefined
+    throw new PilotRequestError(errorMessage(value, 'No se ha podido guardar el registro.'), key)
+  }
   return value
 }
 

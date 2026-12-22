@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -14,14 +15,6 @@ type Props = {
   user: UserRecord | null
   onCancel: () => void
   onSuccess: (message: string) => void
-}
-
-const titles: Record<ActionName, string> = {
-  create: 'Crear una cuenta',
-  edit: 'Editar cuenta',
-  activate: 'Activar cuenta',
-  deactivate: 'Desactivar cuenta',
-  reset: 'Restablecer la contraseña',
 }
 
 function idOf(user: UserRecord | null): number | null {
@@ -49,6 +42,8 @@ function initialValues(spec: ActionSpec, user: UserRecord | null): Record<string
  * de volver al listado.
  */
 export default function AdminUserEditor({ action, user, onCancel, onSuccess }: Props) {
+  const { t, label, formatError } = usePilotTranslation()
+  const title = t('userEditor.' + action)
   const spec = adminUserActions[action]
   // key={...} en el componente padre reinicia el formulario para cada operación.
   const [values, setValues] = useState<Record<string, string | boolean>>(
@@ -59,7 +54,7 @@ export default function AdminUserEditor({ action, user, onCancel, onSuccess }: P
   const [resultSecret, setResultSecret] = useState<string | null>(null)
   const [finished, setFinished] = useState(false)
 
-  if (!spec) return <p role="alert">Operación no disponible en el contrato OpenAPI.</p>
+  if (!spec) return <p role="alert">{t('userEditor.unsupported')}</p>
 
   const userId = idOf(user)
   const name = user ? [user.first_name, user.last_name].filter((x) => typeof x === 'string').join(' ') : ''
@@ -99,7 +94,7 @@ export default function AdminUserEditor({ action, user, onCancel, onSuccess }: P
         if (value === null || value === undefined || value === '') {
           // PATCH puede omitir los campos obligatorios del modelo que no hayan cambiado.
           if (action === 'edit' && spec?.method === 'PATCH') continue
-          throw new Error(`Falta el campo obligatorio: ${field.label}.`)
+          throw new Error(t('userEditor.required', { field: label(field.label) }))
         }
       }
       const response = await submitAdminUserAction(spec, userId, payload)
@@ -116,7 +111,7 @@ export default function AdminUserEditor({ action, user, onCancel, onSuccess }: P
         }
       }
       setFinished(true)
-      onSuccess(`Operación completada: ${titles[action].toLocaleLowerCase('ca')}.`)
+      onSuccess('Operación completada.')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Se ha producido un error inesperado.')
     } finally {
@@ -132,19 +127,19 @@ export default function AdminUserEditor({ action, user, onCancel, onSuccess }: P
         <label key={field.name} className="admin-editor-checkbox" htmlFor={inputId}>
           <input id={inputId} type="checkbox" checked={value === true} disabled={busy || finished}
             onChange={(event) => setValues((current) => ({ ...current, [field.name]: event.target.checked }))} />
-          {field.label}
+          {label(field.label)}
         </label>
       )
     }
     return (
       <div key={field.name} className="admin-editor-field">
-        <label htmlFor={inputId}>{field.label}{field.required ? ' *' : ''}</label>
+        <label htmlFor={inputId}>{label(field.label)}{field.required ? ' *' : ''}</label>
         {field.kind === 'select' ? (
           <select id={inputId} required={field.required} value={typeof value === 'string' ? value : ''}
             disabled={busy || finished}
             onChange={(event) => setValues((current) => ({ ...current, [field.name]: event.target.value }))}>
-            <option value="">Selecciona una opción...</option>
-            {field.options?.map((option) => <option key={option} value={option}>{option === 'TEACHER' ? 'Profesorado' : option === 'STUDENT' ? 'Alumnado' : option}</option>)}
+            <option value="">{t('userEditor.select')}</option>
+            {field.options?.map((option) => <option key={option} value={option}>{option === 'TEACHER' ? t('userEditor.teacher') : option === 'STUDENT' ? t('userEditor.student') : option}</option>)}
           </select>
         ) : (
           <input id={inputId} type={field.kind} value={typeof value === 'string' ? value : ''}
@@ -159,44 +154,44 @@ export default function AdminUserEditor({ action, user, onCancel, onSuccess }: P
   }
 
   return (
-    <AppDialog className="admin-editor" label={titles[action]} busy={busy} onDismiss={onCancel}>
+    <AppDialog className="admin-editor" label={title} busy={busy} onDismiss={onCancel}>
       <div className="admin-users-header">
         <div>
-          <h3>{titles[action]}</h3>
-          {user && <p>Cuenta: <strong>{identity}</strong></p>}
+          <h3>{title}</h3>
+          {user && <p>{t('userEditor.account')}: <strong>{identity}</strong></p>}
         </div>
-        <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>Cerrar</button>
+        <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>{t('userEditor.close')}</button>
       </div>
       {action === 'deactivate' && (
-        <p className="admin-editor-warning">¿Quieres desactivar esta cuenta? El usuario perderá el acceso a Karma FPGB.</p>
+        <p className="admin-editor-warning">{t('userEditor.disableWarning')}</p>
       )}
       {action === 'reset' && (
-        <p className="admin-editor-warning">El restablecimiento puede invalidar las sesiones existentes. Confírmalo solo si es necesario.</p>
+        <p className="admin-editor-warning">{t('userEditor.resetWarning')}</p>
       )}
       {finished && resultSecret ? (
         <div className="admin-editor-secret" role="status">
-          <p><strong>Operación completada.</strong> Contraseña temporal proporcionada por el servidor:</p>
+          <p><strong>{t('userEditor.done')}</strong>{' '}{t('userEditor.secret')}</p>
           <output>{resultSecret}</output>
-          <p>Muéstrala únicamente a la persona autorizada. No se guardará en el navegador.</p>
-          <button type="button" onClick={() => onSuccess(`Operación completada: ${titles[action].toLocaleLowerCase('ca')}.`)}>He guardado la contraseña. Cerrar</button>
+          <p>{t('userEditor.secretHelp')}</p>
+          <button type="button" onClick={() => onSuccess('Operación completada.')}>{t('userEditor.secretClose')}</button>
         </div>
       ) : (
         <form className="admin-editor-form" onSubmit={(event) => void submit(event)}>
           {spec.fields.filter((field) => field.kind !== 'password').map(renderField)}
           {spec.fields.some((field) => field.kind === 'password') && (
             <fieldset className="admin-password-group">
-              <legend>Contraseñas</legend>
+              <legend>{t('userEditor.passwords')}</legend>
               <div className="admin-password-grid">
                 {spec.fields.filter((field) => field.kind === 'password').map(renderField)}
               </div>
             </fieldset>
           )}
-          {spec.fields.length === 0 && <p>Confirma esta operación administrativa sobre la cuenta seleccionada.</p>}
-          {error && <p className="error-message" role="alert">{error}</p>}
+          {spec.fields.length === 0 && <p>{t('userEditor.confirm')}</p>}
+          {error && <p className="error-message" role="alert">{formatError(error)}</p>}
           <div className="admin-editor-actions">
-            <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>Cancelar</button>
+            <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>{t('userEditor.cancel')}</button>
             <button type="submit" disabled={busy || finished} className={action === 'deactivate' ? 'button-danger' : undefined}>
-              {busy ? 'Guardando...' : titles[action]}
+              {busy ? t('userEditor.saving') : title}
             </button>
           </div>
         </form>

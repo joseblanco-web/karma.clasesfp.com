@@ -74,7 +74,10 @@ def test_activity_blocks_deletion_even_after_enrollment_is_inactive(scenario, as
     items = {item["id"]: item for item in e.client.get(PATH).json()}
     assert items[assignment_id]["can_delete"] is False
     path = f"{PATH}/{assignment_id}"
-    assert e.client.delete(path, headers=HEADERS).status_code == 409
+    blocked = e.client.delete(path, headers=HEADERS)
+    assert blocked.status_code == 409
+    assert blocked.json()["error"]["code"] == "ASSIGNMENT_HAS_ACTIVITY"
+    assert isinstance(blocked.json()["detail"], str)
     with pytest.raises(IntegrityError, match="deletion prohibited while used"):
         with e.session.begin() as db:
             db.connection().exec_driver_sql("DELETE FROM teaching_assignment WHERE id = ?", (assignment_id,))

@@ -87,7 +87,10 @@ def test_inactive_links_block_deletion_and_survive_deactivation(admin_environmen
         link_id = link.id
 
     path = f"/api/admin/groups/{group_id}"
-    assert e.client.delete(path, headers=ORIGIN_HEADERS).status_code == 409
+    blocked = e.client.delete(path, headers=ORIGIN_HEADERS)
+    assert blocked.status_code == 409
+    assert blocked.json()["error"]["code"] == "GROUP_HAS_DEPENDENCIES"
+    assert isinstance(blocked.json()["detail"], str)
     groups = {item["id"]: item for item in e.client.get("/api/admin/groups").json()}
     assert groups[group_id]["can_delete"] is False
     with pytest.raises(IntegrityError, match="deletion prohibited while linked"):

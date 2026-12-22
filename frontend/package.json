@@ -11,9 +11,11 @@
     "api:types": "openapi-typescript ../backend/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
+    "i18next": "27.2.16",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-i18next": "18.0.4"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

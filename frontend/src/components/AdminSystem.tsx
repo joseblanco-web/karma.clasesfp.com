@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import AdminHostMetrics from './AdminHostMetrics'
 import { useEffect, useState } from 'react'
@@ -12,9 +13,9 @@ import type { SystemSettings } from '../api/adminSystem'
 import './AdminSystem.css'
 
 const modes = [
-  { id: 'NOMINAL', name: 'Nominal (según los permisos del servidor)' },
-  { id: 'PSEUDONYMIZED', name: 'Seudonimizada (alias)' },
-  { id: 'DISABLED', name: 'Desactivada' },
+  { id: 'NOMINAL' },
+  { id: 'PSEUDONYMIZED' },
+  { id: 'DISABLED' },
 ] as const
 
 function message(error: unknown): string {
@@ -28,6 +29,7 @@ function message(error: unknown): string {
  * independientes.
  */
 export default function AdminSystem() {
+  const { t, formatError } = usePilotTranslation()
   const [settings, setSettings] = useState<SystemSettings | null>(null)
   const [initial, setInitial] = useState('')
   const [ranking, setRanking] = useState<SystemSettings['ranking_mode']>('DISABLED')
@@ -82,7 +84,7 @@ export default function AdminSystem() {
     try {
       await updateSystemSettings(settings, { initial_karma: parsed, ranking_mode: ranking })
       setConfirmSave(false)
-      setInfo('Cambios guardados. Se ha vuelto a consultar la configuración del servidor.')
+      setInfo('system.saved')
       setVersion((count) => count + 1)
     } catch (cause) {
       setError(message(cause))
@@ -98,7 +100,7 @@ export default function AdminSystem() {
     setInfo(null)
     try {
       await downloadSystemBackup()
-      setInfo('Descarga iniciada. Guarda la copia en un lugar seguro y de acceso restringido.')
+      setInfo('system.downloaded')
       setConfirmBackup(false)
     } catch (cause) {
       setError(message(cause))
@@ -108,107 +110,107 @@ export default function AdminSystem() {
   }
 
   return (
-    <section className="admin-system" aria-label="Configuración global y copias de seguridad">
+    <section className="admin-system" aria-label={t('system.section')}>
       <header className="system-title">
         <div>
-          <h2>Configuración del sistema</h2>
-          <p>Preferencias generales, visibilidad de la clasificación y protección de datos.</p>
+          <h2>{t('system.title')}</h2>
+          <p>{t('system.intro')}</p>
         </div>
         <button className="button-secondary" type="button" disabled={saving || loading}
           onClick={() => { setInfo(null); setVersion((count) => count + 1) }}>
-          Actualizar
+          {t('system.refresh')}
         </button>
       </header>
 
-      {error && !confirmSave && !confirmBackup && <p role="alert" className="error-message">{error}</p>}
-      {info && <p role="status" className="system-notice">{info}</p>}
+      {error && !confirmSave && !confirmBackup && <p role="alert" className="error-message">{formatError(error)}</p>}
+      {info && <p role="status" className="system-notice">{t(info)}</p>}
 
       <AdminHostMetrics />
 
       <section className="system-card">
-        <h3>Parámetros generales</h3>
+        <h3>{t('system.general')}</h3>
         {!adminSystemConfig.settingsPath ? (
           <p role="status" className="system-muted">
-            El contrato OpenAPI actual no incluye la consulta de configuración.
+            {t('system.missing')}
           </p>
         ) : loading ? (
-          <p role="status">Cargando la configuración...</p>
+          <p role="status">{t('system.loading')}</p>
         ) : settings ? (
           <>
             <div className="system-readonly">
-              <strong>Curso académico actual</strong>
+              <strong>{t('system.year')}</strong>
               <span>{settings.current_academic_year}</span>
               <small>
-                El cambio de curso requiere un procedimiento administrativo específico que comprueba las matrículas. Esta opción está fuera del formulario general.
+                {t('system.yearHelp')}
               </small>
             </div>
             <form className="system-form" onSubmit={prepare}>
               <div className="system-field">
-                <label htmlFor="system-initial-karma">Karma inicial de las nuevas matrículas</label>
+                <label htmlFor="system-initial-karma">{t('system.initial')}</label>
                 <input id="system-initial-karma" type="number" min="0" step="1" required
                   value={initial} disabled={!editable || saving || confirmSave}
                   onChange={(event) => { setInitial(event.target.value); setConfirmSave(false) }} />
-                <small>Cambiar este valor no debería alterar los saldos iniciales de las matrículas existentes.</small>
+                <small>{t('system.initialHelp')}</small>
               </div>
               <div className="system-field">
-                <label htmlFor="system-ranking-mode">Modo de clasificación</label>
+                <label htmlFor="system-ranking-mode">{t('system.ranking')}</label>
                 <select id="system-ranking-mode" value={ranking} disabled={!editable || saving || confirmSave}
                   onChange={(event) => { setRanking(event.target.value as SystemSettings['ranking_mode']); setConfirmSave(false) }}>
-                  {modes.map((mode) => <option key={mode.id} value={mode.id}>{mode.name}</option>)}
+                  {modes.map((mode) => <option key={mode.id} value={mode.id}>{t('system.mode.' + mode.id)}</option>)}
                 </select>
-                <small>El servidor debe aplicar las reglas de privacidad según el rol y el modo proyector.</small>
+                <small>{t('system.rankingHelp')}</small>
               </div>
               {!adminSystemConfig.update && (
-                <p className="system-muted">La configuración está disponible para consulta. OpenAPI no ofrece una operación de edición compatible.</p>
+                <p className="system-muted">{t('system.readOnly')}</p>
               )}
-              {editable && <button type="submit" disabled={!changes || !valid || saving}>Revisar cambios</button>}
+              {editable && <button type="submit" disabled={!changes || !valid || saving}>{t('system.review')}</button>}
             </form>
             {confirmSave && (
-              <AppDialog className="system-confirm" label="Confirmar los cambios de configuración" busy={saving} onDismiss={() => setConfirmSave(false)}>
-                {error && <p role="alert" className="error-message">{error}</p>}
-                <h4>Confirmar configuración</h4>
-                <p>Karma inicial: <strong>{settings.initial_karma} → {parsed}</strong></p>
-                <p>Modo de clasificación: <strong>{modes.find(mode => mode.id === settings.ranking_mode)?.name ?? settings.ranking_mode} → {modes.find(mode => mode.id === ranking)?.name ?? ranking}</strong></p>
-                <p>Cambiar la clasificación puede afectar a la información visible para los usuarios.</p>
+              <AppDialog className="system-confirm" label={t('system.reviewLabel')} busy={saving} onDismiss={() => setConfirmSave(false)}>
+                {error && <p role="alert" className="error-message">{formatError(error)}</p>}
+                <h4>{t('system.confirm')}</h4>
+                <p>{t('system.initialShort')}: <strong>{settings.initial_karma} → {parsed}</strong></p>
+                <p>{t('system.ranking')}: <strong>{t('system.mode.' + settings.ranking_mode)} → {t('system.mode.' + ranking)}</strong></p>
+                <p>{t('system.rankingWarning')}</p>
                 <div className="system-actions">
-                  <button type="button" className="button-secondary" disabled={saving} onClick={() => setConfirmSave(false)}>Modificar</button>
-                  <button type="button" disabled={saving} onClick={() => void save()}>{saving ? 'Guardando...' : 'Confirmar y guardar'}</button>
+                  <button type="button" className="button-secondary" disabled={saving} onClick={() => setConfirmSave(false)}>{t('system.modify')}</button>
+                  <button type="button" disabled={saving} onClick={() => void save()}>{saving ? t('system.saving') : t('system.save')}</button>
                 </div>
               </AppDialog>
             )}
           </>
         ) : (
-          <p className="system-muted">No se ha podido obtener la configuración.</p>
+          <p className="system-muted">{t('system.unavailable')}</p>
         )}
       </section>
 
       <section className="system-card">
-        <h3>Auditoría</h3>
-        <p>El registro de auditoría sigue disponible en <strong>Registros → Auditoría</strong>.</p>
-        <p className="system-muted">El mantenimiento de cuentas, la configuración y las anotaciones deben seguir auditándose en el servidor.</p>
+        <h3>{t('system.audit')}</h3>
+        <p>{t('system.auditWhere')}{' '}<strong>{t('system.auditPath')}</strong>.</p>
+        <p className="system-muted">{t('system.auditHelp')}</p>
       </section>
 
       <section className="system-card">
-        <h3>Copia de seguridad de SQLite</h3>
-        <p>La copia puede contener datos personales del alumnado, cuentas e historial de karma. Guárdala en una ubicación protegida.</p>
+        <h3>{t('system.backup')}</h3>
+        <p>{t('system.backupHelp')}</p>
         {adminSystemConfig.backupPath ? (
           <>
-            <button type="button" onClick={() => { setError(null); setConfirmBackup(true) }}>Preparar descarga</button>
+            <button type="button" onClick={() => { setError(null); setConfirmBackup(true) }}>{t('system.prepare')}</button>
             {confirmBackup && (
-              <AppDialog className="system-confirm" label="Confirmación de la copia de seguridad" busy={backupBusy} onDismiss={() => setConfirmBackup(false)}>
-                {error && <p role="alert" className="error-message">{error}</p>}
-                <p>¿Confirmas que guardarás el archivo en un dispositivo seguro sin compartirlo públicamente?</p>
+              <AppDialog className="system-confirm" label={t('system.backupLabel')} busy={backupBusy} onDismiss={() => setConfirmBackup(false)}>
+                {error && <p role="alert" className="error-message">{formatError(error)}</p>}
+                <p>{t('system.backupConfirm')}</p>
                 <div className="system-actions">
-                  <button type="button" className="button-secondary" disabled={backupBusy} onClick={() => setConfirmBackup(false)}>Cancelar</button>
+                  <button type="button" className="button-secondary" disabled={backupBusy} onClick={() => setConfirmBackup(false)}>{t('system.cancel')}</button>
                   <button type="button" disabled={backupBusy} onClick={() => void backup()}>
-                    {backupBusy ? 'Preparando copia...' : 'Descargar copia'}
+                    {backupBusy ? t('system.preparing') : t('system.download')}
                   </button>
                 </div>
               </AppDialog>
             )}
           </>
         ) : (
-          <p className="system-muted">No hay una operación compatible para descargar el archivo de copia de seguridad.</p>
+          <p className="system-muted">{t('system.noBackup')}</p>
         )}
       </section>
     </section>
