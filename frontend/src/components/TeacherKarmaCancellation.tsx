@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -35,6 +36,7 @@ export default function TeacherKarmaCancellation({
   onClose,
   onCancelled,
 }: Props) {
+  const { t, label } = usePilotTranslation()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -53,7 +55,7 @@ export default function TeacherKarmaCancellation({
     if (submitting.current) return
 
     if (!valid) {
-      setError(`El motivo debe tener entre ${MIN_REASON} i ${MAX_REASON} caracteres.`)
+      setError(t('roleWorkspace.reason_length', { min: MIN_REASON, max: MAX_REASON }))
       return
     }
 
@@ -63,16 +65,16 @@ export default function TeacherKarmaCancellation({
 
     try {
       await cancelTeacherKarmaTransaction(movement.id, cleanReason)
-      onCancelled(`Movimiento #${movement.id} anulado correctamente. Se ha actualizado el saldo.`)
+      onCancelled(t('roleWorkspace.movement_cancelled', { id: movement.id }))
     } catch (cause) {
       if (cause instanceof ApiRequestError && cause.status === 409) {
         // Otro proceso o docente puede haberlo anulado antes.
-        onCancelled(`El movimiento #${movement.id} ya estaba anulado. Historial actualizado.`)
+        onCancelled(t('roleWorkspace.movement_already_cancelled', { id: movement.id }))
       } else if (!(cause instanceof ApiRequestError)) {
         setError(
-          'No se ha podido confirmar la anulación. ' +
-          'Antes de volver a enviarla, cierra el formulario, ' +
-          'actualiza la ficha y comprueba el estado del movimiento.',
+          t('roleWorkspace.no_se_ha_podido_confirmar_la_anulacion') + ' ' +
+          t('roleWorkspace.antes_de_volver_a_enviarla_cierra_el_formulario') +
+          t('roleWorkspace.actualiza_la_ficha_y_comprueba_el_estado_del_movimiento'),
         )
       } else {
         setError(errorText(cause))
@@ -84,26 +86,26 @@ export default function TeacherKarmaCancellation({
   }
 
   return (
-    <AppDialog className="karma-cancel-panel" label={`Anular movimiento ${movement.id}`} busy={busy} onDismiss={onClose}>
+    <AppDialog className="karma-cancel-panel" label={t('roleWorkspace.cancel_movement', { id: movement.id })} busy={busy} onDismiss={onClose}>
       <div className="groups-toolbar">
-        <h4>Confirmar la anulación</h4>
+        <h4>{t('roleWorkspace.confirmar_la_anulacion')}</h4>
         <button type="button" className="button-secondary" disabled={busy} onClick={onClose}>
-          Cerrar
+          {t('userEditor.close')}
         </button>
       </div>
       <p className="students-note">
-        Alumno/a: <strong>{studentName}</strong> · Movimiento #{movement.id}
+        {t('roleWorkspace.alumno_a')}{" "} <strong>{studentName}</strong> {" "}{t('roleWorkspace.movimiento')}{movement.id}
       </p>
       <p className="karma-cancel-movement">
         <strong>{movement.behavior_name_applied}</strong>{' '}
-        ({pointsFormat.format(movement.points_applied)} puntos)
+        ({pointsFormat.format(movement.points_applied)} {" "}{t('roleWorkspace.puntos_2')}
       </p>
       <p className="karma-cancel-warning">
-        El movimiento seguirá en el historial y dejará de contar para el saldo. La anulación es irreversible.
+        {t('roleWorkspace.el_movimiento_seguira_en_el_historial_y_dejara_de_contar_para_el_saldo_la_anulacion_es_irreversible')}
       </p>
 
       <form className="karma-cancel-form" onSubmit={(event) => void submit(event)}>
-        <label htmlFor={`cancel-reason-${movement.id}`}>Motivo de la anulación (obligatorio)</label>
+        <label htmlFor={`cancel-reason-${movement.id}`}>{t('roleWorkspace.motivo_de_la_anulacion_obligatorio')}</label>
         <textarea
           ref={reasonInput}
           id={`cancel-reason-${movement.id}`}
@@ -112,7 +114,7 @@ export default function TeacherKarmaCancellation({
             setReason(event.target.value)
             setError(null)
           }}
-          placeholder="Ej.: Anotación duplicada por error durante la clase"
+          placeholder={t('roleWorkspace.ej_anotacion_duplicada_por_error_durante_la_clase')}
           minLength={MIN_REASON}
           maxLength={MAX_REASON}
           rows={3}
@@ -121,15 +123,15 @@ export default function TeacherKarmaCancellation({
           aria-describedby={`cancel-help-${movement.id}`}
         />
         <small id={`cancel-help-${movement.id}`} className="students-note">
-          {cleanReason.length}/{MAX_REASON} caracteres (mínimo {MIN_REASON}).
+          {cleanReason.length}/{MAX_REASON} {" "}{t('roleWorkspace.caracteres_minimo')}{" "} {MIN_REASON}).
         </small>
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && <p className="error-message" role="alert">{label(error)}</p>}
         <div className="karma-cancel-actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={onClose}>
-            Conservar el movimiento
+            {t('roleWorkspace.conservar_el_movimiento')}
           </button>
           <button type="submit" className="button-danger" disabled={busy || !valid}>
-            {busy ? 'Anulando...' : 'Confirmar anulación'}
+            {busy ? t('roleWorkspace.anulando') : t('roleWorkspace.confirmar_anulacion')}
           </button>
         </div>
       </form>

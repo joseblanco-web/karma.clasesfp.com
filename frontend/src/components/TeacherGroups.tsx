@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import { useEffect, useState } from 'react'
 import TeacherStudentDetail from './TeacherStudentDetail'
 import TeacherKarmaForm from './TeacherKarmaForm'
@@ -64,6 +65,7 @@ function errorText(cause: unknown): string {
  * docente en la sección.
  */
 export default function TeacherGroups({ onBulkLockChanged }: { onBulkLockChanged?: (locked: boolean) => void }) {
+  const { t, label, i18n } = usePilotTranslation()
   const [groups, setGroups] = useState<TeacherGroup[]>([])
   const [students, setStudents] = useState<TeacherStudent[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -154,32 +156,32 @@ export default function TeacherGroups({ onBulkLockChanged }: { onBulkLockChanged
   const quickStudent = quickEnrollmentId === null
     ? null
     : students.find((student) => numberField(student, 'enrollment_id') === quickEnrollmentId) ?? null
-  const formatPoints = new Intl.NumberFormat('es-ES')
+  const formatPoints = new Intl.NumberFormat(i18n.language)
 
   return (
-    <section className="teacher-groups-panel" aria-label="Mis grupos">
+    <section className="teacher-groups-panel" aria-label={t('my_groups')}>
       <div className="groups-toolbar">
-        <h2>Grupos asignados</h2>
+        <h2>{t('roleWorkspace.grupos_asignados')}</h2>
         <button
           type="button"
           className="button-secondary"
           onClick={() => setRefreshGroups((n) => n + 1)}
           disabled={loadingGroups || bulkLocked}
         >
-          Actualizar grupos
+          {t('roleWorkspace.actualizar_grupos')}
         </button>
       </div>
 
-      {groupError && <p role="alert" className="error-message">{groupError}</p>}
-      {loadingGroups && <p role="status">Cargando tus grupos...</p>}
+      {groupError && <p role="alert" className="error-message">{label(groupError)}</p>}
+      {loadingGroups && <p role="status">{t('roleWorkspace.cargando_tus_grupos')}</p>}
       {!loadingGroups && !groupError && groups.length === 0 && (
         <p className="groups-empty">
-          No tienes grupos docentes activos asignados en el curso actual.
+          {t('roleWorkspace.no_tienes_grupos_docentes_activos_asignados_en_el_curso_actual')}
         </p>
       )}
 
       {!loadingGroups && groups.length > 0 && (
-        <div className="groups-picker" aria-label="Selecciona un grupo">
+        <div className="groups-picker" aria-label={t('roleWorkspace.selecciona_un_grupo')}>
           {groups.map((group) => (
             <button
               key={group.id}
@@ -190,15 +192,15 @@ export default function TeacherGroups({ onBulkLockChanged }: { onBulkLockChanged
               onClick={() => selectGroup(group.id)}
             >
               <strong>{group.name}</strong>
-              <span>Curso {group.academic_year}</span>
-              <small>{group.active_students} alumnos activos</small>
+              <span>{t('roleWorkspace.curso')}{" "} {group.academic_year}</span>
+              <small>{group.active_students} {" "}{t('roleWorkspace.alumnos_activos_2')}</small>
             </button>
           ))}
         </div>
       )}
 
       {!loadingGroups && groups.length > 0 && selectedId === null && (
-        <p className="groups-empty">Selecciona un grupo para consultar su alumnado.</p>
+        <p className="groups-empty">{t('roleWorkspace.selecciona_un_grupo_para_consultar_su_alumnado')}</p>
       )}
 
       {selected && selectedStudent && openEnrollmentId !== null && (
@@ -216,31 +218,31 @@ export default function TeacherGroups({ onBulkLockChanged }: { onBulkLockChanged
       )}
       {selected && (
         <>
-        <div className="group-view-tabs" role="tablist" aria-label="Vista del grupo">
-          <button type="button" role="tab" aria-selected={groupTab === 'students'} className={groupTab === 'students' ? 'button-primary' : 'button-secondary'} disabled={bulkLocked} onClick={() => setGroupTab('students')}>Alumnado</button>
-          <button type="button" role="tab" aria-selected={groupTab === 'statistics'} className={groupTab === 'statistics' ? 'button-primary' : 'button-secondary'} disabled={bulkLocked || bulkOpen} onClick={() => setGroupTab('statistics')}>Estadísticas</button>
+        <div className="group-view-tabs" role="tablist" aria-label={t('roleWorkspace.vista_del_grupo')}>
+          <button type="button" role="tab" aria-selected={groupTab === 'students'} className={groupTab === 'students' ? 'button-primary' : 'button-secondary'} disabled={bulkLocked} onClick={() => setGroupTab('students')}>{t('userEditor.student')}</button>
+          <button type="button" role="tab" aria-selected={groupTab === 'statistics'} className={groupTab === 'statistics' ? 'button-primary' : 'button-secondary'} disabled={bulkLocked || bulkOpen} onClick={() => setGroupTab('statistics')}>{t('roleWorkspace.estadisticas')}</button>
         </div>
         {groupTab === 'statistics' ? (
           <TeacherGroupSummary groupId={selected.id} revision={refreshStudents} />
         ) : <div className="students-card">
           <div className="groups-toolbar">
             <div>
-              <h2>Alumnado de {selected.name}</h2>
-              <p className="students-note">Puntuación actual según el registro del servidor</p>
+              <h2>{t('roleWorkspace.alumnado_de')}{" "} {selected.name}</h2>
+              <p className="students-note">{t('roleWorkspace.puntuacion_actual_segun_el_registro_del_servidor')}</p>
             </div>
             <div className="bulk-actions">
               <button
                 type="button" className="button-secondary"
                 disabled={loadingStudents || bulkLocked}
                 onClick={() => setRefreshStudents((n) => n + 1)}
-              >Actualizar alumnado</button>
+              >{t('roleWorkspace.actualizar_alumnado')}</button>
               <GroupHistoryExport groupId={selected.id} disabled={loadingStudents || bulkLocked || bulkOpen} />
               <ClassroomCredentialsExport groupId={selected.id} groupName={selected.name}
                 disabled={loadingStudents || bulkLocked || bulkOpen || students.length === 0} />
               <button
                 type="button" disabled={loadingStudents || bulkLocked || students.length === 0}
                 onClick={() => setBulkOpen((previous) => !previous)}
-              >{bulkOpen ? 'Cerrar registro múltiple' : 'Registro múltiple de karma'}</button>
+              >{bulkOpen ? t('roleWorkspace.cerrar_registro_multiple') : t('roleWorkspace.registro_multiple_de_karma')}</button>
             </div>
           </div>
 
@@ -256,16 +258,16 @@ export default function TeacherGroups({ onBulkLockChanged }: { onBulkLockChanged
               onDataChanged={() => setRefreshStudents((previous) => previous + 1)}
             />
           )}
-          {studentError && <p role="alert" className="error-message">{studentError}</p>}
-          {loadingStudents && <p role="status">Cargando el alumnado...</p>}
+          {studentError && <p role="alert" className="error-message">{label(studentError)}</p>}
+          {loadingStudents && <p role="status">{t('roleWorkspace.cargando_el_alumnado')}</p>}
           {!loadingStudents && !studentError && students.length === 0 && (
-            <p className="groups-empty">Este grupo no tiene matrículas activas.</p>
+            <p className="groups-empty">{t('roleWorkspace.este_grupo_no_tiene_matriculas_activas')}</p>
           )}
           {!studentError && students.length > 0 && (
             <div className="student-table-scroll">
               <table className="student-table">
                 <thead>
-                  <tr><th scope="col">Alumno/a</th><th scope="col">Alias</th><th scope="col">Karma actual</th><th scope="col">Nivel</th><th scope="col">Acciones</th></tr>
+                  <tr><th scope="col">{t('rankingView.student')}</th><th scope="col">{t('rankingView.alias')}</th><th scope="col">{t('roleWorkspace.karma_actual')}</th><th scope="col">{t('rankingView.level')}</th><th scope="col">{t('catalog.actions')}</th></tr>
                 </thead>
                 <tbody>
                   {students.map((student, index) => (
@@ -273,13 +275,13 @@ export default function TeacherGroups({ onBulkLockChanged }: { onBulkLockChanged
                       <td>{studentName(student)}</td>
                       <td>{textField(student, 'alias') ?? '—'}</td>
                       <td className="karma-value">{formatPoints.format(student.current_karma)}</td>
-                      <td>{textField(student, 'level_indicator') ? <span aria-hidden="true">{textField(student, 'level_indicator')} </span> : null}{textField(student, 'level_name') ?? 'No disponible'}</td>
+                      <td>{textField(student, 'level_indicator') ? <span aria-hidden="true">{textField(student, 'level_indicator')} </span> : null}{textField(student, 'level_name') ?? t('metrics.unavailable')}</td>
                       <td>
                         {numberField(student, 'enrollment_id') !== null ? (
                           <div className="student-row-actions">
                             <button type="button" disabled={bulkOpen || bulkLocked}
                               onClick={() => setQuickEnrollmentId(numberField(student, 'enrollment_id'))}
-                              aria-label={`Registrar karma para ${studentName(student)}`}>
+                              aria-label={t('roleWorkspace.register_for', { name: studentName(student) })}>
                               + Karma
                             </button>
                           <button
@@ -288,11 +290,11 @@ export default function TeacherGroups({ onBulkLockChanged }: { onBulkLockChanged
                             disabled={bulkOpen || bulkLocked}
                             onClick={() => setOpenEnrollmentId(numberField(student, 'enrollment_id'))}
                           >
-                            Ver ficha
+                            {t('open_detail')}
                           </button>
                           </div>
                         ) : (
-                          <span title="Falta el identificador de matrícula en la respuesta de la API">No disponible</span>
+                          <span title={t('roleWorkspace.falta_el_identificador_de_matricula_en_la_respuesta_de_la_api')}>{t('metrics.unavailable')}</span>
                         )}
                       </td>
                     </tr>

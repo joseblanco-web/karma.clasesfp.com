@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -40,6 +41,7 @@ export default function TeacherKarmaForm({
   onRegistered,
   onClose,
 }: Props) {
+  const { t, label } = usePilotTranslation()
   const [behaviors, setBehaviors] = useState<TeacherBehavior[]>([])
   const [loading, setLoading] = useState(true)
   const [listError, setListError] = useState<string | null>(null)
@@ -114,16 +116,16 @@ export default function TeacherKarmaForm({
       setObservation('')
       setOccurredLocal(localNow())
       setSuccess(
-        `Anotación registrada: ${result.behavior_name_applied} (${signed.format(result.points_applied)} puntos).`,
+        t('roleWorkspace.points_registered', { behavior: result.behavior_name_applied, points: signed.format(result.points_applied) }),
       )
       onRegistered()
     } catch (cause) {
       setSubmitError(message(cause))
       if (!(cause instanceof ApiRequestError)) {
         setSubmitError(
-          'No se ha podido confirmar el resultado de la petición. ' +
-          'Revisa el historial antes de reintentarla. Si repites exactamente ' +
-          'la misma anotación, se reutilizará la clave de seguridad.',
+          t('roleWorkspace.no_se_ha_podido_confirmar_el_resultado_de_la_peticion') + ' ' +
+          t('roleWorkspace.revisa_el_historial_antes_de_reintentarla_si_repites_exactamente') +
+          t('roleWorkspace.la_misma_anotacion_se_reutilizara_la_clave_de_seguridad'),
         )
       }
     } finally {
@@ -133,33 +135,33 @@ export default function TeacherKarmaForm({
   }
 
   return (
-    <AppDialog className="student-detail-block" label={`Registrar karma para ${studentName}`} busy={busy} onDismiss={onClose}>
+    <AppDialog className="student-detail-block" label={t('roleWorkspace.register_for', { name: studentName })} busy={busy} onDismiss={onClose}>
       <div className="groups-toolbar">
-        <h3>Registrar conducta</h3>
-        <button type="button" className="button-secondary" disabled={busy} onClick={onClose}>Cerrar</button>
+        <h3>{t('roleWorkspace.registrar_conducta')}</h3>
+        <button type="button" className="button-secondary" disabled={busy} onClick={onClose}>{t('userEditor.close')}</button>
         <button
           type="button"
           className="button-secondary"
           disabled={loading || busy}
           onClick={() => setReload((previous) => previous + 1)}
         >
-          Actualizar conductas
+          {t('roleWorkspace.actualizar_conductas')}
         </button>
       </div>
       <p className="students-note">
-        Estás registrando una conducta para <strong>{studentName}</strong>. Los puntos se aplicarán automáticamente según el catálogo.
+        {t('roleWorkspace.estas_registrando_una_conducta_para')}{" "} <strong>{studentName}</strong>{t('roleWorkspace.los_puntos_se_aplicaran_automaticamente_segun_el_catalogo')}
       </p>
 
-      {loading && <p role="status">Cargando conductas...</p>}
-      {listError && <p role="alert" className="error-message">{listError}</p>}
+      {loading && <p role="status">{t('roleWorkspace.cargando_conductas')}</p>}
+      {listError && <p role="alert" className="error-message">{label(listError)}</p>}
       {!loading && !listError && behaviors.length === 0 && (
-        <p className="groups-empty">No hay conductas activas disponibles.</p>
+        <p className="groups-empty">{t('roleWorkspace.no_hay_conductas_activas_disponibles')}</p>
       )}
 
       {!loading && !listError && behaviors.length > 0 && (
         <form className="karma-register-form" onSubmit={(event) => void handleSubmit(event)}>
           <fieldset className="karma-filter-fieldset" disabled={busy}>
-            <legend>Tipo de conducta</legend>
+            <legend>{t('roleWorkspace.tipo_de_conducta')}</legend>
             {([
               ['ALL', 'Todas'],
               ['POSITIVE', 'Positivas'],
@@ -183,7 +185,7 @@ export default function TeacherKarmaForm({
             ))}
           </fieldset>
 
-          <label htmlFor={`karma-behavior-${enrollmentId}`}>Conducta</label>
+          <label htmlFor={`karma-behavior-${enrollmentId}`}>{t('catalog.behavior')}</label>
           <select
             id={`karma-behavior-${enrollmentId}`}
             value={behaviorId ?? ''}
@@ -195,31 +197,31 @@ export default function TeacherKarmaForm({
             disabled={busy || available.length === 0}
             required
           >
-            <option value="">Selecciona una conducta...</option>
+            <option value="">{t('roleWorkspace.selecciona_una_conducta_2')}</option>
             {available.map((behavior) => (
               <option key={behavior.id} value={behavior.id}>
-                {behavior.name} ({signed.format(behavior.points)} puntos)
+                {behavior.name} ({signed.format(behavior.points)} {" "}{t('roleWorkspace.puntos_2')}
               </option>
             ))}
           </select>
 
           {selected && (
             <p className="karma-register-preview" role="status">
-              {selected.type === 'POSITIVE' ? 'Positiva' : 'Negativa'}:
-              {' '}<strong>{signed.format(selected.points)} puntos</strong>
+              {selected.type === 'POSITIVE' ? t('catalog.positive') : t('catalog.negative')}:
+              {' '}<strong>{signed.format(selected.points)} {" "}{t('roleWorkspace.puntos')}</strong>
             </p>
           )}
 
           <div className="karma-retroactive">
-            <label htmlFor={`karma-occurred-${enrollmentId}`}>Fecha y hora de la conducta</label>
+            <label htmlFor={`karma-occurred-${enrollmentId}`}>{t('roleWorkspace.fecha_y_hora_de_la_conducta')}</label>
             <input id={`karma-occurred-${enrollmentId}`} type="datetime-local"
               value={occurredLocal} required disabled={busy}
               onChange={(event) => { setOccurredLocal(event.target.value); setSubmitError(null) }} />
-            <small className="students-note">Por defecto se utiliza el momento actual. Puedes indicar una fecha y hora anteriores. La fecha del registro se conserva por separado.</small>
+            <small className="students-note">{t('roleWorkspace.por_defecto_se_utiliza_el_momento_actual_puedes_indicar_una_fecha_y_hora_anteriores_la_fecha_del_registro_se_conserva_por_separado')}</small>
           </div>
 
           <label htmlFor={`karma-observation-${enrollmentId}`}>
-            Observaciones (opcional)
+            {t('roleWorkspace.observaciones_opcional')}
           </label>
           <textarea
             id={`karma-observation-${enrollmentId}`}
@@ -232,16 +234,16 @@ export default function TeacherKarmaForm({
               setSubmitError(null)
               setSuccess(null)
             }}
-            placeholder="Escribe una observación breve si es necesario..."
+            placeholder={t('roleWorkspace.escribe_una_observacion_breve_si_es_necesario')}
           />
-          <small className="students-note">{observation.length}/500 caracteres</small>
+          <small className="students-note">{observation.length}{t('roleWorkspace.500_caracteres')}</small>
 
           <button type="submit" disabled={busy || !selected}>
-            {busy ? 'Registrando...' : 'Registrar Karma'}
+            {busy ? t('roleWorkspace.registrando') : t('roleWorkspace.registrar_karma')}
           </button>
         </form>
       )}
-      {submitError && <p role="alert" className="error-message">{submitError}</p>}
+      {submitError && <p role="alert" className="error-message">{label(submitError)}</p>}
       {success && <p role="status" className="karma-register-success">{success}</p>}
     </AppDialog>
   )

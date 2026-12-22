@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -82,6 +83,7 @@ export default function TeacherKarmaBulkForm({
   onLockedChange,
   onDataChanged,
 }: Props) {
+  const { t, label } = usePilotTranslation()
   const [behaviors, setBehaviors] = useState<TeacherBehavior[]>([])
   const [loading, setLoading] = useState(true)
   const [catalogError, setCatalogError] = useState<string | null>(null)
@@ -188,7 +190,7 @@ export default function TeacherKarmaBulkForm({
                   status: (knownHttpError ? 'failed' : 'uncertain') as ResultStatus,
                   message: knownHttpError
                     ? errorText(cause)
-                    : 'Resultado sin confirmar (conexión o servidor). Reintenta con la misma clave.',
+                    : t('roleWorkspace.resultado_sin_confirmar_conexion_o_servidor_reintenta_con_la_misma_clave'),
                 }
               : item),
           }
@@ -245,36 +247,36 @@ export default function TeacherKarmaBulkForm({
   }
 
   return (
-    <AppDialog className="student-detail-block bulk-panel" label="Registro múltiple de karma" busy={busy} requireExplicitClose={batch !== null} onDismiss={finish}>
+    <AppDialog className="student-detail-block bulk-panel" label={t('roleWorkspace.registro_multiple_de_karma')} busy={busy} requireExplicitClose={batch !== null} onDismiss={finish}>
       <div className="groups-toolbar">
         <div>
-          <h3>Registrar una conducta para varios alumnos</h3>
-          <p className="students-note">Grupo: <strong>{groupName}</strong></p>
+          <h3>{t('roleWorkspace.registrar_una_conducta_para_varios_alumnos')}</h3>
+          <p className="students-note">{t('roleWorkspace.grupo')}{" "} <strong>{groupName}</strong></p>
         </div>
         <button type="button" className="button-secondary" disabled={busy} onClick={finish}>
-          {batch ? 'Finalizar' : 'Cerrar registro múltiple'}
+          {batch ? t('roleWorkspace.finalizar') : t('roleWorkspace.cerrar_registro_multiple')}
         </button>
       </div>
 
       {!batch ? (
         <>
           <p className="students-note">
-            Selecciona los destinatarios, la conducta y las observaciones. Antes de registrar la conducta verás el número de alumnos y los puntos por persona.
+            {t('roleWorkspace.selecciona_los_destinatarios_la_conducta_y_las_observaciones_antes_de_registrar_la_conducta_veras_el_numero_de_alumnos_y_los_puntos_por_persona')}
           </p>
           <form className="bulk-form" onSubmit={submitReview}>
             <fieldset disabled={review} className="bulk-students-fieldset">
-              <legend>1. Alumnado destinatario ({chosen.length} seleccionados)</legend>
+              <legend>{t('roleWorkspace.1_alumnado_destinatario')}{chosen.length} {" "}{t('roleWorkspace.seleccionados')}</legend>
               <div className="bulk-selection-actions">
                 <button
                   type="button" className="button-secondary"
                   onClick={() => setSelectedIds(candidates.map((student) => student.id))}
-                >Seleccionar todo el grupo</button>
+                >{t('roleWorkspace.seleccionar_todo_el_grupo')}</button>
                 <button type="button" className="button-secondary" onClick={() => setSelectedIds([])}>
-                  Limpiar selección
+                  {t('roleWorkspace.limpiar_seleccion')}
                 </button>
               </div>
               {candidates.length === 0 ? (
-                <p>No hay matrículas válidas para registrar karma.</p>
+                <p>{t('roleWorkspace.no_hay_matriculas_validas_para_registrar_karma')}</p>
               ) : (
                 <div className="bulk-student-list">
                   {candidates.map((student) => (
@@ -292,7 +294,7 @@ export default function TeacherKarmaBulkForm({
             </fieldset>
 
             <fieldset disabled={review || loading || catalogError !== null} className="bulk-behaviors-fieldset">
-              <legend>2. Conducta común</legend>
+              <legend>{t('roleWorkspace.2_conducta_comun')}</legend>
               <div className="bulk-filter">
                 {([['ALL', 'Todas'], ['POSITIVE', 'Positivas'], ['NEGATIVE', 'Negativas']] as const)
                   .map(([value, title]) => (
@@ -303,19 +305,19 @@ export default function TeacherKarmaBulkForm({
                     </label>
                   ))}
               </div>
-              {loading && <p role="status">Cargando conductas...</p>}
-              {catalogError && <p role="alert" className="error-message">{catalogError}</p>}
+              {loading && <p role="status">{t('roleWorkspace.cargando_conductas')}</p>}
+              {catalogError && <p role="alert" className="error-message">{label(catalogError)}</p>}
               {!loading && !catalogError && (
                 <>
-                  <label htmlFor="bulk-behavior">Selecciona una conducta</label>
+                  <label htmlFor="bulk-behavior">{t('roleWorkspace.selecciona_una_conducta')}</label>
                   <select
                     id="bulk-behavior" value={behaviorId ?? ''} required
                     onChange={(event) => setBehaviorId(event.target.value ? Number(event.target.value) : null)}
                   >
-                    <option value="">Selecciona una conducta...</option>
+                    <option value="">{t('roleWorkspace.selecciona_una_conducta_2')}</option>
                     {available.map((entry) => (
                       <option key={entry.id} value={entry.id}>
-                        {entry.name} ({signed.format(entry.points)} puntos)
+                        {entry.name} ({signed.format(entry.points)} {" "}{t('roleWorkspace.puntos_2')}
                       </option>
                     ))}
                   </select>
@@ -324,44 +326,44 @@ export default function TeacherKarmaBulkForm({
             </fieldset>
 
             <div className="bulk-observation">
-              <label htmlFor="bulk-occurred-at">3. Fecha y hora comunes de la conducta</label>
+              <label htmlFor="bulk-occurred-at">{t('roleWorkspace.3_fecha_y_hora_comunes_de_la_conducta')}</label>
               <input id="bulk-occurred-at" type="datetime-local" required
                 value={occurredLocal} disabled={review}
                 onChange={(event) => {
                   setOccurredLocal(event.target.value)
                   setDateError(null)
                 }} />
-              <small className="students-note">Por defecto se utiliza el momento actual. Puedes indicar una fecha y hora anteriores.</small>
-              {dateError && <p role="alert" className="error-message">{dateError}</p>}
+              <small className="students-note">{t('roleWorkspace.por_defecto_se_utiliza_el_momento_actual_puedes_indicar_una_fecha_y_hora_anteriores')}</small>
+              {dateError && <p role="alert" className="error-message">{label(dateError)}</p>}
             </div>
             <div className="bulk-observation">
-              <label htmlFor="bulk-observation">4. Observaciones comunes (opcional)</label>
+              <label htmlFor="bulk-observation">{t('roleWorkspace.4_observaciones_comunes_opcional')}</label>
               <textarea
                 id="bulk-observation" rows={3} maxLength={500}
                 disabled={review} value={observation}
                 onChange={(event) => setObservation(event.target.value)}
-                placeholder="Observaciónn que aparecerá en cada movimiento..."
+                placeholder={t('roleWorkspace.observacionn_que_aparecera_en_cada_movimiento')}
               />
-              <small>{observation.length}/500 caracteres</small>
+              <small>{observation.length}{t('roleWorkspace.500_caracteres')}</small>
             </div>
 
             {!review ? (
-              <button type="submit" disabled={!canReview}>Revisar anotación múltiple</button>
+              <button type="submit" disabled={!canReview}>{t('roleWorkspace.revisar_anotacion_multiple')}</button>
             ) : (
-              <div className="bulk-confirmation" role="group" aria-label="Confirmar el registro múltiple">
-                <h4>Confirmación antes de registrar</h4>
-                <p><strong>{chosen.length} alumnos</strong> recibirán la conducta{' '}
-                  <strong>{behavior?.name}</strong> con{' '}
-                  <strong>{behavior && signed.format(behavior.points)} puntos por alumno</strong>.
+              <div className="bulk-confirmation" role="group" aria-label={t('roleWorkspace.confirmar_el_registro_multiple')}>
+                <h4>{t('roleWorkspace.confirmacion_antes_de_registrar')}</h4>
+                <p><strong>{chosen.length} {" "}{t('roleWorkspace.alumnos')}</strong> {" "}{t('roleWorkspace.recibiran_la_conducta')}{' '}
+                  <strong>{behavior?.name}</strong> {" "}{t('roleWorkspace.con')}{' '}
+                  <strong>{behavior && signed.format(behavior.points)} {" "}{t('roleWorkspace.puntos_por_alumno')}</strong>{t('roleWorkspace.text')}
                 </p>
-                {occurredLocal && <p>Fecha de la conducta: <strong>{occurredLocal.replace('T', ' ')}</strong></p>}
-                {observation.trim() && <p>Observaciónn común: {observation.trim()}</p>}
-                <p className="students-note">Cada anotación se registra y se audita individualmente. Si se produce un error, algunas pueden haberse guardado.</p>
+                {occurredLocal && <p>{t('roleWorkspace.fecha_de_la_conducta_2')}{" "} <strong>{occurredLocal.replace('T', ' ')}</strong></p>}
+                {observation.trim() && <p>{t('roleWorkspace.observacionn_comun')}{" "} {observation.trim()}</p>}
+                <p className="students-note">{t('roleWorkspace.cada_anotacion_se_registra_y_se_audita_individualmente_si_se_produce_un_error_algunas_pueden_haberse_guardado')}</p>
                 <div className="bulk-actions">
                   <button type="button" className="button-secondary" onClick={() => setReview(false)}>
-                    Modificar selección
+                    {t('roleWorkspace.modificar_seleccion')}
                   </button>
-                  <button type="button" onClick={confirm}>Confirmar registro para {chosen.length} alumnos</button>
+                  <button type="button" onClick={confirm}>{t('roleWorkspace.confirmar_registro_para')}{" "} {chosen.length} {" "}{t('roleWorkspace.alumnos')}</button>
                 </div>
               </div>
             )}
@@ -369,20 +371,20 @@ export default function TeacherKarmaBulkForm({
         </>
       ) : (
         <div className="bulk-result" aria-live="polite">
-          <h4>{busy ? 'Registrando anotaciones...' : 'Resultado del registro múltiple'}</h4>
+          <h4>{busy ? t('roleWorkspace.registrando_anotaciones') : t('roleWorkspace.resultado_del_registro_multiple')}</h4>
           <p>
-            <strong>{okCount} de {batch.rows.length}</strong> anotaciones confirmadas.{' '}
-            Conducta: <strong>{batch.behaviorName}</strong> ({signed.format(batch.points)} puntos por alumno).
+            <strong>{okCount} de {batch.rows.length}</strong> {" "}{t('roleWorkspace.anotaciones_confirmadas')}{' '}
+            {t('roleWorkspace.behavior_heading')} <strong>{batch.behaviorName}</strong> ({signed.format(batch.points)} {" "}{t('roleWorkspace.puntos_por_alumno_2')}
           </p>
           <div className="student-table-scroll">
             <table className="student-table">
-              <thead><tr><th scope="col">Alumno/a</th><th scope="col">Estado</th><th scope="col">Detalle</th></tr></thead>
+              <thead><tr><th scope="col">{t('rankingView.student')}</th><th scope="col">{t('catalog.status')}</th><th scope="col">{t('roleWorkspace.detalle')}</th></tr></thead>
               <tbody>
                 {batch.rows.map((row) => (
                   <tr key={row.enrollmentId}>
                     <td>{row.name}</td>
-                    <td>{row.status === 'ok' ? 'Confirmado' : row.status === 'pending'
-                      ? 'Pendiente' : row.status === 'failed' ? 'Error' : 'Sin confirmar'}</td>
+                    <td>{row.status === 'ok' ? t('roleWorkspace.confirmado') : row.status === 'pending'
+                      ? t('roleWorkspace.pendiente') : row.status === 'failed' ? 'Error' : t('roleWorkspace.sin_confirmar')}</td>
                     <td>{row.message ?? '—'}</td>
                   </tr>
                 ))}
@@ -392,20 +394,20 @@ export default function TeacherKarmaBulkForm({
           {!busy && unresolved.length > 0 && (
             <>
               <p className="bulk-warning">
-                Hay {unresolved.length} anotaciones pendientes o sin confirmar. Puedes reintentarlas con las mismas claves de idempotencia. Las anotaciones confirmadas no se volverán a enviar.
+                {t('roleWorkspace.hay')}{" "} {unresolved.length} {" "}{t('roleWorkspace.anotaciones_pendientes_o_sin_confirmar_puedes_reintentarlas_con_las_mismas_claves_de_idempotencia_las_anotaciones_confirmadas_no_se_volveran_a_enviar')}
               </p>
               <button type="button" onClick={() => void execute(batch)}>
-                Reintentar {unresolved.length} anotaciones pendientes
+                {t('roleWorkspace.reintentar')}{" "} {unresolved.length} {" "}{t('roleWorkspace.anotaciones_pendientes')}
               </button>
             </>
           )}
           {!busy && unresolved.length === 0 && (
             <p className="karma-register-success" role="status">
-              Todas las anotaciones están confirmadas. Puedes finalizar y comprobar los nuevos saldos.
+              {t('roleWorkspace.todas_las_anotaciones_estan_confirmadas_puedes_finalizar_y_comprobar_los_nuevos_saldos')}
             </p>
           )}
           <button type="button" className="button-secondary" disabled={busy} onClick={finish}>
-            Finalizar y volver al grupo
+            {t('roleWorkspace.finalizar_y_volver_al_grupo')}
           </button>
         </div>
       )}
