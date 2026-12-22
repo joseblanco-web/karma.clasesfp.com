@@ -163,7 +163,7 @@ export default function AdminReports({ mode }: Props) {
               <small>{audit?.partial ? 'Página devuelta por la API' : 'Registros devueltos por la API'}</small>
             </article>
           </div>
-          <p className="admin-note">Para consultar los registros en detalle, abre «Anotaciones» o «Auditoría» en el menú lateral.</p>
+          <p className="admin-note">Para consultar los registros en detalle, abre «Registros» en el menú lateral y selecciona la vista correspondiente.</p>
         </>
       )}
 

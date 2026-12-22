@@ -18,7 +18,6 @@ import { animalByCode } from '../api/academicAnimals'
 import { getSystemSettings } from '../api/adminSystem'
 import './AdminAcademic.css'
 
-type Props = { initialTab: 'groups' | 'students' }
 type Editor = { mode: 'create' | 'edit'; id: number | null; preset?: Record<string, string | boolean> } | null
 const tabs: AcademicEntityKey[] = ['groups', 'students', 'enrollments', 'assignments']
 const columns: Record<AcademicEntityKey, { key: string; title: string }[]> = {
@@ -65,12 +64,12 @@ function matching(record: AcademicRecord, term: string): boolean {
 
 /**
  * Consulta de grupos, alumnado, matrículas y asignaciones docentes.
- * initialTab fija la vista de entrada. Filtra la colección cargada, abre la ficha de la fila
+ * Filtra la colección cargada, abre la ficha de la fila
  * seleccionada y coordina las altas, ediciones, vinculaciones y cambios de estado. Una operación
  * confirmada provoca una nueva consulta.
  */
-export default function AdminAcademic({ initialTab }: Props) {
-  const [tab, setTab] = useState<AcademicEntityKey>(initialTab)
+export default function AdminAcademic() {
+  const [tab, setTab] = useState<AcademicEntityKey>('groups')
   const [records, setRecords] = useState<AcademicCollection | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -85,8 +84,6 @@ export default function AdminAcademic({ initialTab }: Props) {
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
   const [relatedNames, setRelatedNames] = useState<Record<string, Record<number, string>>>({})
-
-  useEffect(() => { setTab(initialTab) }, [initialTab])
 
   useEffect(() => {
     let active = true
@@ -239,14 +236,6 @@ export default function AdminAcademic({ initialTab }: Props) {
 
   return (
     <section className="admin-academic" aria-label="Gestión académica">
-      <div className="academic-toolbar">
-        <div>
-          <h2>Gestión académica</h2>
-          <p>Grupos, alumnado, matrículas y asignaciones docentes</p>
-        </div>
-        <button className="button-secondary" type="button" disabled={loading || busy || editing !== null}
-          onClick={() => refresh()}>Actualizar</button>
-      </div>
       <div className="academic-tabs" role="group" aria-label="Tipo de datos académicos">
         {tabs.map((key) => (
           <button key={key} type="button" aria-pressed={tab === key}
@@ -261,6 +250,8 @@ export default function AdminAcademic({ initialTab }: Props) {
           <h3>{config.name}</h3>
           <p className="academic-hint">Los filtros solo se aplican a la página de registros cargada.</p>
         </div>
+        <button className="button-secondary" type="button" disabled={loading || busy || editing !== null}
+          onClick={() => refresh()}>Actualizar</button>
         {config.create && !editing && (
           <button type="button" disabled={loading || busy} onClick={() => void openCreateEditor()}>
             + Nuevo registro

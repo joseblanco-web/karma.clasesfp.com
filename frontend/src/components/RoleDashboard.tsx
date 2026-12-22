@@ -13,14 +13,11 @@ import type { AuthUser } from '../api/auth'
 type SectionId =
   | 'home'
   | 'users'
-  | 'admin-groups'
-  | 'students'
+  | 'academic'
+  | 'records'
   | 'behaviors'
-  | 'audit'
-  | 'cancellations'
   | 'settings'
   | 'catalogs'
-  | 'movements'
   | 'teacher-groups'
   | 'transactions'
   | 'my-karma'
@@ -37,13 +34,10 @@ const HOME: NavItem = {
 const ADMIN_ITEMS: NavItem[] = [
   HOME,
   { id: 'users', title: 'Usuarios', description: 'Gestión de cuentas y permisos.' },
-  { id: 'admin-groups', title: 'Grupos', description: 'Gestión de los grupos académicos.' },
-  { id: 'students', title: 'Alumnado', description: 'Gestión de estudiantes y matrículas.' },
-  { id: 'audit', title: 'Auditoría', description: 'Consulta del registro de acciones.' },
-  { id: 'cancellations', title: 'Anulaciones', description: 'Auditoría de movimientos de karma anulados.' },
+  { id: 'academic', title: 'Académico', description: 'Grupos, alumnado, matrículas y asignaciones docentes.' },
+  { id: 'records', title: 'Registros', description: 'Anotaciones, anulaciones y auditoría.' },
   { id: 'catalogs', title: 'Catálogos', description: 'Conductas y niveles de karma.' },
   { id: 'settings', title: 'Configuración', description: 'Opciones globales y copias de seguridad.' },
-  { id: 'movements', title: 'Anotaciones', description: 'Consulta global de movimientos de karma.' },
   { id: 'ranking', title: 'Clasificación', description: 'Clasificación por grupo con los datos autorizados.' },
 ]
 const TEACHER_ITEMS: NavItem[] = [
@@ -56,6 +50,31 @@ const STUDENT_ITEMS: NavItem[] = [
   { id: 'my-karma', title: 'Mi karma', description: 'Información individual autorizada.' },
   { id: 'ranking', title: 'Clasificación', description: 'Clasificación por grupo con los datos autorizados.' },
 ]
+
+const RECORD_VIEWS = [
+  { id: 'movements', title: 'Anotaciones' },
+  { id: 'cancellations', title: 'Anulaciones' },
+  { id: 'audit', title: 'Auditoría' },
+] as const
+
+function AdminRecords() {
+  const [view, setView] = useState<(typeof RECORD_VIEWS)[number]['id']>('movements')
+
+  return (
+    <>
+      <div className="academic-tabs" role="group" aria-label="Tipo de registro">
+        {RECORD_VIEWS.map(({ id, title }) => (
+          <button key={id} type="button" aria-pressed={view === id}
+            className={view === id ? 'academic-tab-selected' : 'button-secondary'}
+            onClick={() => setView(id)}>
+            {title}
+          </button>
+        ))}
+      </div>
+      {view === 'cancellations' ? <AdminCancellations /> : <AdminReports key={view} mode={view} />}
+    </>
+  )
+}
 
 function itemsFor(role: string): NavItem[] {
   switch (role) {
@@ -167,18 +186,14 @@ export default function RoleDashboard({
             <TeacherGroups onBulkLockChanged={setNavLocked} />
           ) : user.role === 'ADMINISTRATOR' && section === 'users' ? (
             <AdminUsers currentUserId={user.id} />
-          ) : user.role === 'ADMINISTRATOR' && (section === 'admin-groups' || section === 'students') ? (
-            <AdminAcademic initialTab={section === 'admin-groups' ? 'groups' : 'students'} />
+          ) : user.role === 'ADMINISTRATOR' && section === 'academic' ? (
+            <AdminAcademic />
           ) : user.role === 'ADMINISTRATOR' && section === 'catalogs' ? (
             <AdminCatalogs initialTab="behaviors" />
           ) : user.role === 'ADMINISTRATOR' && section === 'settings' ? (
             <AdminSystem />
-          ) : user.role === 'ADMINISTRATOR' && section === 'movements' ? (
-            <AdminReports mode="movements" />
-          ) : user.role === 'ADMINISTRATOR' && section === 'audit' ? (
-            <AdminReports mode="audit" />
-          ) : user.role === 'ADMINISTRATOR' && section === 'cancellations' ? (
-            <AdminCancellations />
+          ) : user.role === 'ADMINISTRATOR' && section === 'records' ? (
+            <AdminRecords />
           ) : user.role === 'STUDENT' && section === 'my-karma' ? (
             <StudentKarma />
           ) : section === 'ranking' && (user.role === 'STUDENT' || user.role === 'TEACHER' || user.role === 'ADMINISTRATOR') ? (

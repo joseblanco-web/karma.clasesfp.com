@@ -181,7 +181,7 @@ export default function AdminSystem() {
 
       <section className="system-card">
         <h3>Auditoría</h3>
-        <p>El registro de auditoría sigue disponible en la sección <strong>Auditoría</strong> del menú principal.</p>
+        <p>El registro de auditoría sigue disponible en <strong>Registros → Auditoría</strong>.</p>
         <p className="system-muted">El mantenimiento de cuentas, la configuración y las anotaciones deben seguir auditándose en el servidor.</p>
       </section>
 
