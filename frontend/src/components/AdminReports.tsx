@@ -209,8 +209,8 @@ export default function AdminReports({ mode }: Props) {
                       <>
                         <td>{text(item.id)}</td>
                         <td>{dateLabel(item.created_at, i18n.language)}</td>
-                        <td>{text(item.action)}</td>
-                        <td>{text(item.entity_type)}</td>
+                        <td>{t('audit_action_' + text(item.action), { defaultValue: text(item.action) })}</td>
+                        <td>{t('audit_entity_' + text(item.entity_type), { defaultValue: text(item.entity_type) })}</td>
                         <td>{text(item.entity_id)}</td>
                         <td>{text(item.user_id)}</td>
                       </>

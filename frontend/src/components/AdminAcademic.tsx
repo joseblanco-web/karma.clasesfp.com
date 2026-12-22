@@ -147,7 +147,7 @@ export default function AdminAcademic() {
   function displayAcademicValue(record: AcademicRecord, key: string): string {
     if (key === 'alias' && typeof record.alias === 'string') {
       const animal = animalByCode(record.alias)
-      if (animal) return `${animal.label} (${record.alias})`
+      if (animal) return `${t('animal_' + animal.code, { defaultValue: animal.label })} (${record.alias})`
     }
     const id = record[key]
     if (typeof id === 'number' && relatedNames[key]?.[id]) {
@@ -333,7 +333,7 @@ export default function AdminAcademic() {
               </>
             )}
           </div>
-          <p className="academic-hint">{t('count_rows', { count: filtered.length, total: records.items.length })}
+          <p className="academic-hint">{t('matched_records', { matches: t('matches', { count: filtered.length }), loaded: t('loaded_records', { count: records.items.length }) })}
             {records.paginated && (records.total !== null ? ` Total declarado: ${records.total}.` : ' El servidor ha devuelto una página de datos.')}
           </p>
           <div className="academic-table-wrap">
@@ -367,7 +367,7 @@ export default function AdminAcademic() {
                           {id !== null && tab === 'students' && (
                             <button type="button" className="button-secondary" disabled={busy || editing !== null}
                               onClick={() => { setSelectedId(null); setPendingToggle(null); setLinkingId(id) }}>
-                              Vincular cuenta
+                              {t('link_account')}
                             </button>
                           )}
                           {id !== null && tab === 'students' && academicEntities.enrollments.create && (
@@ -378,7 +378,7 @@ export default function AdminAcademic() {
                                 setTab('enrollments')
                                 setEditing({ mode: 'create', id: null, preset: { student_id: String(id) } })
                               }}>
-                              Matricular
+                              {t('enroll_short')}
                             </button>
                           )}
                           {id !== null && tab === 'groups' && academicEntities.assignments.create && (

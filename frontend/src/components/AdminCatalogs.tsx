@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useEffect, useMemo, useState } from 'react'
 import LevelIntervalsEditor from './LevelIntervalsEditor'
@@ -82,12 +83,13 @@ function CatalogEditor({ tab, mode, original, rows, onSaved, onCancel }: {
   onSaved: (notice: string) => void
   onCancel: () => void
 }) {
+  const { t, label, formatError } = usePilotTranslation()
   const entity = adminCatalogs[tab]
   const action = mode === 'create' ? entity.create : entity.edit
   const [values, setValues] = useState(() => valuesOf(action?.fields ?? [], original))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  if (!action) return <p role="alert">Esta operación no está disponible en OpenAPI.</p>
+  if (!action) return <p role="alert">{t('catalog.unsupported')}</p>
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -129,7 +131,7 @@ function CatalogEditor({ tab, mode, original, rows, onSaved, onCancel }: {
         throw new Error('No has modificado ningún campo.')
       }
       await mutateCatalog(action, original ? recordId(original) : null, payload, original)
-      onSaved(mode === 'create' ? 'Registro creado correctamente.' : 'Registro actualizado correctamente.')
+      onSaved(mode === 'create' ? 'catalog.created' : 'catalog.updated')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se ha podido completar la petición.')
     } finally {
@@ -138,8 +140,8 @@ function CatalogEditor({ tab, mode, original, rows, onSaved, onCancel }: {
   }
 
   return (
-    <AppDialog className="catalog-editor" label={mode === 'create' ? 'Nuevo registro' : 'Editar registro'} busy={busy} onDismiss={onCancel}>
-      <h3>{mode === 'create' ? 'Nuevo registro' : `Editar registro #${original ? recordId(original) : ''}`}</h3>
+    <AppDialog className="catalog-editor" label={mode === 'create' ? t('catalog.create') : t('catalog.editDialog')} busy={busy} onDismiss={onCancel}>
+      <h3>{mode === 'create' ? t('catalog.create') : t('catalog.editId', { id: original ? recordId(original) : '' })}</h3>
       <form onSubmit={(event) => void submit(event)} className="catalog-form">
         <div className="catalog-form-grid">
           {action.fields.map((field) => {
@@ -149,18 +151,18 @@ function CatalogEditor({ tab, mode, original, rows, onSaved, onCancel }: {
               <label className="catalog-check" key={key} htmlFor={key}>
                 <input id={key} type="checkbox" checked={value === true} disabled={busy}
                   onChange={(event) => setValues((prev) => ({ ...prev, [field.name]: event.target.checked }))} />
-                {field.label}
+                {label(field.label)}
               </label>
             )
             return (
               <div className="catalog-field" key={key}>
-                <label htmlFor={key}>{field.label}{field.required ? ' *' : ''}</label>
+                <label htmlFor={key}>{label(field.label)}{field.required ? ' *' : ''}</label>
                 {field.kind === 'select' ? (
                   <select id={key} value={String(value ?? '')} required={field.required} disabled={busy}
                     onChange={(event) => setValues((prev) => ({ ...prev, [field.name]: event.target.value }))}>
-                    <option value="">Selecciona una opción</option>
+                    <option value="">{t('catalog.select')}</option>
                     {field.options?.map((option) => <option key={option} value={option}>
-                      {option === 'POSITIVE' ? 'Positiva' : option === 'NEGATIVE' ? 'Negativa' : option}
+                      {option === 'POSITIVE' ? t('catalog.positive') : option === 'NEGATIVE' ? t('catalog.negative') : option}
                     </option>)}
                   </select>
                 ) : field.kind === 'textarea' ? (
@@ -176,17 +178,17 @@ function CatalogEditor({ tab, mode, original, rows, onSaved, onCancel }: {
                     onChange={(event) => setValues((prev) => ({ ...prev, [field.name]: event.target.value }))} />
                 )}
                 {tab === 'levels' && (field.name === 'min_points' || field.name === 'max_points') &&
-                  <small>Deja el campo en blanco si el nivel carece de este límite.</small>}
+                  <small>{t('catalog.limitHelp')}</small>}
               </div>
             )
           })}
         </div>
         {tab === 'levels' && rows?.paginated &&
-          <p className="catalog-hint">La comprobación de intervalos puede ser parcial porque el servidor ha devuelto una sola página.</p>}
-        {error && <p role="alert" className="error-message">{error}</p>}
+          <p className="catalog-hint">{t('catalog.partial')}</p>}
+        {error && <p role="alert" className="error-message">{formatError(error)}</p>}
         <div className="catalog-actions">
-          <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>Cancelar</button>
-          <button type="submit" disabled={busy}>{busy ? 'Guardando...' : 'Guardar'}</button>
+          <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>{t('catalog.cancel')}</button>
+          <button type="submit" disabled={busy}>{busy ? t('catalog.saving') : t('catalog.save')}</button>
         </div>
       </form>
     </AppDialog>
@@ -200,6 +202,7 @@ function CatalogEditor({ tab, mode, original, rows, onSaved, onCancel }: {
  * los límites entre filas.
  */
 export default function AdminCatalogs({ initialTab }: Props) {
+  const { t, label, formatError } = usePilotTranslation()
   const [tab, setTab] = useState<CatalogKey>(initialTab)
   const [records, setRecords] = useState<CatalogCollection | null>(null)
   const [loading, setLoading] = useState(true)
@@ -269,7 +272,7 @@ export default function AdminCatalogs({ initialTab }: Props) {
     setError(null)
     try {
       await setBehaviorActive(toggling)
-      refresh('Estado de la conducta actualizado correctamente.')
+      refresh('catalog.statusSaved')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se ha podido cambiar el estado.')
     } finally {
@@ -277,34 +280,34 @@ export default function AdminCatalogs({ initialTab }: Props) {
     }
   }
   return (
-    <section className="admin-catalogs" aria-label="Catálogos de conductas y niveles">
+    <section className="admin-catalogs" aria-label={t('catalog.section')}>
       <header className="catalog-top">
-        <div><h2>Catálogos de karma</h2><p>Administración de conductas y niveles</p></div>
+        <div><h2>{t('catalog.title')}</h2><p>{t('catalog.intro')}</p></div>
         <button type="button" className="button-secondary" disabled={loading || busy || editing !== null || editingIntervals}
-          onClick={() => refresh()}>Actualizar</button>
+          onClick={() => refresh()}>{t('catalog.refresh')}</button>
       </header>
-      <div className="catalog-tabs" role="group" aria-label="Catálogo que consultar">
+      <div className="catalog-tabs" role="group" aria-label={t('catalog.tabs')}>
         {tabs.map((key) => <button key={key} type="button" aria-pressed={tab === key}
           className={tab === key ? 'catalog-tab-active' : 'button-secondary'} disabled={!!editing || editingIntervals || busy}
-          onClick={() => changeTab(key)}>{adminCatalogs[key].title}</button>)}
+          onClick={() => changeTab(key)}>{label(adminCatalogs[key].title)}</button>)}
       </div>
       <div className="catalog-top">
-        <div><h3>{entity.title}</h3><p className="catalog-hint">La búsqueda filtra los registros cargados.</p></div>
+        <div><h3>{label(entity.title)}</h3><p className="catalog-hint">{t('catalog.filterHelp')}</p></div>
         <div className="catalog-actions">
           {tab === 'levels' && records && !records.paginated && records.items.length > 0 &&
             <button type="button" disabled={busy || loading || !!editing || editingIntervals}
-              onClick={() => { setSearch(''); setEditingIntervals(true) }}>Modificar intervalos de puntos / Añadir nivel</button>}
+              onClick={() => { setSearch(''); setEditingIntervals(true) }}>{t('catalog.editRanges')}</button>}
           {!!entity.create && !editing && !editingIntervals && (tab !== 'levels' || !records?.items.length) &&
             <button type="button" disabled={busy || loading}
-              onClick={() => setEditing({ mode: 'create', original: null })}>+ Nuevo registro</button>}
+              onClick={() => setEditing({ mode: 'create', original: null })}>{t('catalog.newButton')}</button>}
         </div>
       </div>
-      {tab === 'levels' && !editingIntervals && <p className="catalog-hint">Para cambiar los límites, selecciona «Modificar intervalos de puntos / Añadir nivel». El botón «Editar» permite modificar el nombre, el indicador, la descripción y los privilegios de una fila. Los intervalos se guardan juntos para evitar huecos o solapamientos.</p>}
-      {notice && <p role="status" className="catalog-notice">{notice}</p>}
-      {error && <p role="alert" className="error-message">{error}</p>}
-      {loading && <p role="status">Cargando catálogo...</p>}
+      {tab === 'levels' && !editingIntervals && <p className="catalog-hint">{t('catalog.rangeHelp')}</p>}
+      {notice && <p role="status" className="catalog-notice">{t(notice)}</p>}
+      {error && <p role="alert" className="error-message">{formatError(error)}</p>}
+      {loading && <p role="status">{t('catalog.loading')}</p>}
       {entity.listPath === null && <p className="groups-empty">
-        El servidor no ofrece una consulta compatible para {entity.title.toLocaleLowerCase('ca')}.
+        {t('catalog.missingList')}
       </p>}
       {editing && (editing.mode === 'create' ? entity.create : entity.edit) &&
         <CatalogEditor key={`${tab}-${editing.mode}-${editing.original ? recordId(editing.original) : 'new'}`}
@@ -312,59 +315,59 @@ export default function AdminCatalogs({ initialTab }: Props) {
           onCancel={() => setEditing(null)} onSaved={(message) => refresh(message)} />}
       {editingIntervals && records && !records.paginated &&
          <LevelIntervalsEditor rows={records.items} onCancel={() => setEditingIntervals(false)}
-           onSaved={() => refresh('Intervalos actualizados y validados correctamente.')} />}
-       {toggling && <AppDialog className="catalog-confirm" label="Confirmación del cambio de estado" busy={busy} onDismiss={() => setToggling(null)}>
-        {error && <p role="alert" className="error-message">{error}</p>}
-        <p>¿Quieres {toggling.is_active === true ? 'desactivar' : 'activar'} la conducta «{showValue(toggling.name)}»? Los movimientos históricos conservarán los puntos originales.</p>
+           onSaved={() => refresh('catalog.intervalsSaved')} />}
+       {toggling && <AppDialog className="catalog-confirm" label={t('catalog.confirmStatus')} busy={busy} onDismiss={() => setToggling(null)}>
+        {error && <p role="alert" className="error-message">{formatError(error)}</p>}
+        <p>{t(toggling.is_active === true ? 'catalog.toggleOff' : 'catalog.toggleOn', { name: showValue(toggling.name) })}</p>
         <div className="catalog-actions">
-          <button type="button" className="button-secondary" disabled={busy} onClick={() => setToggling(null)}>Cancelar</button>
-          <button type="button" disabled={busy} onClick={() => void toggle()}>{busy ? 'Guardando...' : 'Confirmar'}</button>
+          <button type="button" className="button-secondary" disabled={busy} onClick={() => setToggling(null)}>{t('catalog.cancel')}</button>
+          <button type="button" disabled={busy} onClick={() => void toggle()}>{busy ? t('catalog.saving') : t('catalog.confirm')}</button>
         </div>
       </AppDialog>}
       {records && !loading && <>
         <div className="catalog-filters">
-          <label htmlFor="catalog-search">Buscar</label>
+          <label htmlFor="catalog-search">{t('catalog.search')}</label>
           <input id="catalog-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Nombre, puntos, descripción..." />
+            placeholder={t('catalog.placeholder')} />
           {tab === 'behaviors' && <>
-            <label htmlFor="catalog-status">Estado</label>
+            <label htmlFor="catalog-status">{t('catalog.status')}</label>
             <select id="catalog-status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-              <option value="all">Todas</option><option value="active">Activas</option><option value="inactive">Inactivas</option>
+              <option value="all">{t('catalog.all')}</option><option value="active">{t('catalog.activePlural')}</option><option value="inactive">{t('catalog.inactivePlural')}</option>
             </select>
           </>}
         </div>
-        <p className="catalog-hint">{filtered.length} coincidencias de {records.items.length} registros cargados.
-          {records.paginated ? records.total === null ? ' El servidor ha devuelto una página.' : ` Total declarado: ${records.total}.` : ''}
+        <p className="catalog-hint">{t('catalog.matches', { count: filtered.length, total: records.items.length })}
+          {records.paginated && <> {records.total === null ? t('catalog.page') : t('catalog.total', { total: records.total })}</>}
         </p>
         <div className="catalog-table-wrap">
           <table className="catalog-table">
             <thead><tr>
-              <th scope="col">ID</th><th scope="col">Nombre</th>
-              {tab === 'behaviors' ? <><th scope="col">Tipo</th><th scope="col">Puntos</th><th scope="col">Estado</th></> :
-                <><th scope="col">Intervalo de puntos</th><th scope="col">Indicador</th><th scope="col">Privilegios</th></>}
-              <th scope="col">Acciones</th>
+              <th scope="col">ID</th><th scope="col">{t('catalog.name')}</th>
+              {tab === 'behaviors' ? <><th scope="col">{t('catalog.type')}</th><th scope="col">{t('catalog.points')}</th><th scope="col">{t('catalog.status')}</th></> :
+                <><th scope="col">{t('catalog.range')}</th><th scope="col">{t('catalog.indicator')}</th><th scope="col">{t('catalog.privileges')}</th></>}
+              <th scope="col">{t('catalog.actions')}</th>
             </tr></thead>
             <tbody>
-              {filtered.length === 0 && <tr><td colSpan={6}>No hay registros que coincidan.</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={6}>{t('catalog.empty')}</td></tr>}
               {filtered.map((row, i) => {
                 const id = recordId(row)
                 return <tr key={id ?? i}>
                   <td>{id ?? '—'}</td><td><strong>{showValue(row.name)}</strong></td>
                   {tab === 'behaviors' ? <>
-                    <td>{row.type === 'POSITIVE' ? 'Positiva' : row.type === 'NEGATIVE' ? 'Negativa' : showValue(row.type)}</td>
+                    <td>{row.type === 'POSITIVE' ? t('catalog.positive') : row.type === 'NEGATIVE' ? t('catalog.negative') : showValue(row.type)}</td>
                     <td>{typeof row.points === 'number' ? points.format(row.points) : showValue(row.points)}</td>
-                    <td>{showValue(row.is_active)}</td>
+                    <td>{label(showValue(row.is_active))}</td>
                   </> : <>
-                    <td>{row.min_points === null || row.min_points === undefined ? "Sin mínimo" : showValue(row.min_points)} — {row.max_points === null || row.max_points === undefined ? "Sin máximo" : showValue(row.max_points)}</td>
+                    <td>{row.min_points === null || row.min_points === undefined ? t('catalog.noMin') : showValue(row.min_points)} — {row.max_points === null || row.max_points === undefined ? t('catalog.noMax') : showValue(row.max_points)}</td>
                     <td>{showValue(row.visual_indicator)}</td>
                     <td>{showValue(row.privileges)}</td>
                   </>}
                   <td><div className="catalog-actions">
                     {id !== null && entity.edit && <button type="button" disabled={busy || !!editing || editingIntervals}
-                      onClick={() => { setToggling(null); setEditing({ mode: 'edit', original: row }) }}>Editar</button>}
+                      onClick={() => { setToggling(null); setEditing({ mode: 'edit', original: row }) }}>{t('catalog.edit')}</button>}
                     {id !== null && entity.canSetActive && typeof row.is_active === 'boolean' &&
                       <button type="button" className="button-secondary" disabled={busy || !!editing}
-                        onClick={() => setToggling(row)}>{row.is_active ? 'Desactivar' : 'Activar'}</button>}
+                        onClick={() => setToggling(row)}>{row.is_active ? t('catalog.disable') : t('catalog.enable')}</button>}
                   </div></td>
                 </tr>
               })}
