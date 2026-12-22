@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from sqlalchemy import delete, exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
 
+from app.core.error_handlers import LocalizedError
 from app.db.session import SessionLocal
 
 from app.models import (
@@ -43,17 +44,17 @@ ASSIGNMENT_CAN_BE_DELETED = ~exists(
 )
 
 
-class AssignmentNotFoundError(Exception):
+class AssignmentNotFoundError(LocalizedError):
     """Error de dominio que interrumpe la operación de asignaciones que delimitan en qué grupos puede operar una cuenta docente."""
     pass
 
 
-class AssignmentValidationError(Exception):
+class AssignmentValidationError(LocalizedError):
     """Error de dominio que interrumpe la operación de asignaciones que delimitan en qué grupos puede operar una cuenta docente."""
     pass
 
 
-class AssignmentConflictError(Exception):
+class AssignmentConflictError(LocalizedError):
     """Error de dominio que interrumpe la operación de asignaciones que delimitan en qué grupos puede operar una cuenta docente."""
     pass
 
@@ -107,18 +108,18 @@ def create_assignment(
 
             if teacher is None:
                 raise AssignmentValidationError(
-                    "La cuenta del profesor no existe"
+                    "La cuenta del profesor no existe", code="TEACHER_NOT_FOUND"
                 )
 
             if teacher.role != "TEACHER":
                 raise AssignmentValidationError(
-                    "La cuenta debe tener rol TEACHER"
+                    "La cuenta debe tener rol TEACHER", code="TEACHER_ROLE_REQUIRED"
                 )
 
             if not teacher.is_active:
                 raise AssignmentConflictError(
                     "No se puede asignar un profesor "
-                    "con la cuenta desactivada"
+                    "con la cuenta desactivada", code="TEACHER_INACTIVE"
                 )
 
             # Comprobar el grupo.
@@ -126,17 +127,17 @@ def create_assignment(
 
             if group is None:
                 raise AssignmentValidationError(
-                    "El grupo no existe"
+                    "El grupo no existe", code="GROUP_NOT_FOUND"
                 )
 
             if not group.is_active:
-                raise AssignmentConflictError("No se puede asignar profesorado a un grupo desactivado.")
+                raise AssignmentConflictError("No se puede asignar profesorado a un grupo desactivado.", code="ASSIGNMENT_GROUP_INACTIVE")
 
             settings = db.get(SystemSettings, 1)
 
             if settings is None:
                 raise AssignmentValidationError(
-                    "No existe la configuración del sistema"
+                    "No existe la configuración del sistema", code="GROUP_CONFIGURATION"
                 )
 
             # Curso actual o siguiente.
@@ -153,7 +154,7 @@ def create_assignment(
             }:
                 raise AssignmentConflictError(
                     "Solo se permiten asignaciones "
-                    "del curso actual o del siguiente"
+                    "del curso actual o del siguiente", code="ASSIGNMENT_YEAR"
                 )
 
             # La pareja profesor-grupo es única,
@@ -170,7 +171,7 @@ def create_assignment(
             if existing is not None:
                 raise AssignmentConflictError(
                     "El profesor ya tiene una asignación "
-                    "en ese grupo"
+                    "en ese grupo", code="ASSIGNMENT_DUPLICATE"
                 )
 
             # Los IDs eliminados siguen identificando eventos en la auditoría.
@@ -212,7 +213,7 @@ def create_assignment(
     except IntegrityError as exc:
         raise AssignmentConflictError(
             "La base de datos ha rechazado "
-            "la asignación docente"
+            "la asignación docente", code="ASSIGNMENT_CREATE_REJECTED"
         ) from exc
 
 
@@ -239,7 +240,7 @@ def set_assignment_active(
 
             if assignment is None:
                 raise AssignmentNotFoundError(
-                    "La asignación no existe"
+                    "La asignación no existe", code="ASSIGNMENT_NOT_FOUND"
                 )
 
             # Control de concurrencia optimista.
@@ -250,7 +251,7 @@ def set_assignment_active(
             if current.model_dump() != expected.model_dump():
                 raise AssignmentConflictError(
                     "La asignación ha cambiado desde "
-                    "que se consultó. Actualiza la ficha."
+                    "que se consultó. Actualiza la ficha.", code="ASSIGNMENT_CHANGED"
                 )
 
             group = db.get(
@@ -260,7 +261,7 @@ def set_assignment_active(
 
             if group is None or settings is None:
                 raise AssignmentValidationError(
-                    "No se puede comprobar el curso académico"
+                    "No se puede comprobar el curso académico", code="ASSIGNMENT_YEAR_UNKNOWN"
                 )
 
             # Solo se modifican asignaciones
@@ -271,7 +272,7 @@ def set_assignment_active(
             ):
                 raise AssignmentConflictError(
                     "No se puede modificar una asignación "
-                    "fuera del curso académico vigente"
+                    "fuera del curso académico vigente", code="ASSIGNMENT_YEAR_LOCKED"
                 )
 
             # Sin cambios: no generar auditoría.
@@ -283,7 +284,7 @@ def set_assignment_active(
             if active:
                 if not group.is_active:
                     raise AssignmentConflictError(
-                        "No se puede reactivar una asignación de un grupo desactivado"
+                        "No se puede reactivar una asignación de un grupo desactivado", code="ASSIGNMENT_REACTIVATE_GROUP"
                     )
                 teacher = db.get(
                     User, assignment.teacher_user_id
@@ -296,7 +297,7 @@ def set_assignment_active(
                 ):
                     raise AssignmentConflictError(
                         "El profesor no tiene una "
-                        "cuenta docente activa"
+                        "cuenta docente activa", code="ASSIGNMENT_REACTIVATE_TEACHER"
                     )
 
             previous_state = assignment.is_active
@@ -325,7 +326,7 @@ def set_assignment_active(
     except IntegrityError as exc:
         raise AssignmentConflictError(
             "La operación incumple una restricción "
-            "de integridad de la asignación"
+            "de integridad de la asignación", code="ASSIGNMENT_CONSTRAINT"
         ) from exc
 
 
@@ -335,7 +336,7 @@ def delete_unused_assignment(assignment_id: int, administrator_id: int) -> None:
         db.connection().exec_driver_sql("BEGIN IMMEDIATE")
         assignment = db.get(TeachingAssignment, assignment_id)
         if assignment is None:
-            raise AssignmentNotFoundError("La asignación no existe.")
+            raise AssignmentNotFoundError("La asignación no existe.", code="ASSIGNMENT_NOT_FOUND")
         previous = TeachingAssignmentRead.model_validate(assignment).model_dump()
         try:
             deleted_id = db.scalar(
@@ -344,10 +345,10 @@ def delete_unused_assignment(assignment_id: int, administrator_id: int) -> None:
                 .returning(TeachingAssignment.id)
             )
         except IntegrityError as exc:
-            raise AssignmentConflictError("La base ha rechazado el borrado de la asignación.") from exc
+            raise AssignmentConflictError("La base ha rechazado el borrado de la asignación.", code="ASSIGNMENT_DELETE_REJECTED") from exc
         if deleted_id is None:
             raise AssignmentConflictError(
                 "El docente ya ha registrado o anulado movimientos en este grupo. "
-                "Puedes desactivar la asignación."
+                "Puedes desactivar la asignación.", code="ASSIGNMENT_HAS_ACTIVITY"
             )
         audit_assignment(db, administrator_id, assignment_id, "UPDATE", previous, {"deleted": True})

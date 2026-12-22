@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -23,6 +24,7 @@ export default function ChangePasswordForm({
   onSubmit,
   onCancel,
 }: Props) {
+  const { t, formatError } = usePilotTranslation()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -62,19 +64,17 @@ export default function ChangePasswordForm({
   const content = (
     <>
       <div className="brand-mark" aria-hidden="true">K</div>
-      <h1 id="password-heading">Cambiar la contraseña</h1>
+      <h1 id="password-heading">{t('password_title')}</h1>
       <p className="subtitle">
-        {required
-          ? 'Debes cambiar la contraseña antes de utilizar Karma FPGB.'
-          : 'Actualiza la contraseña de tu cuenta.'}
+        {required ? t('password_required') : t('password_update')}
       </p>
       {required && (
         <p className="notice" role="status">
-          Por seguridad, las funciones de tu rol están bloqueadas hasta que completes el cambio.
+          {t('password_notice')}
         </p>
       )}
       <form onSubmit={(event) => void handleSubmit(event)}>
-        <label htmlFor="current-password">Contraseña actual</label>
+        <label htmlFor="current-password">{t('password_current')}</label>
         <input
           id="current-password"
           type="password"
@@ -84,7 +84,7 @@ export default function ChangePasswordForm({
           required
           disabled={busy}
         />
-        <label htmlFor="new-password">Nueva contraseña</label>
+        <label htmlFor="new-password">{t('password_new')}</label>
         <input
           id="new-password"
           type="password"
@@ -94,7 +94,7 @@ export default function ChangePasswordForm({
           required
           disabled={busy}
         />
-        <label htmlFor="confirm-password">Confirmar contraseña</label>
+        <label htmlFor="confirm-password">{t('password_confirm')}</label>
         <input
           id="confirm-password"
           type="password"
@@ -105,7 +105,7 @@ export default function ChangePasswordForm({
           disabled={busy}
         />
         <button type="submit" disabled={busy}>
-          {busy ? 'Guardando...' : 'Guardar la nueva contraseña'}
+          {busy ? t('saving') : t('password_save')}
         </button>
         {!required && onCancel && (
           <button
@@ -114,15 +114,15 @@ export default function ChangePasswordForm({
             disabled={busy}
             onClick={onCancel}
           >
-            Cancelar
+            {t('cancel')}
           </button>
         )}
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && <p className="error-message" role="alert">{formatError(error)}</p>}
       </form>
     </>
   )
   if (!required && onCancel) return (
-    <AppDialog className="auth-card" label="Cambiar la contraseña" busy={busy} onDismiss={onCancel}>{content}</AppDialog>
+    <AppDialog className="auth-card" label={t('password_title')} busy={busy} onDismiss={onCancel}>{content}</AppDialog>
   )
   return <section className="auth-card" aria-labelledby="password-heading">{content}</section>
 }

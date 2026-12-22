@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -69,10 +70,11 @@ function matching(record: AcademicRecord, term: string): boolean {
  * confirmada provoca una nueva consulta.
  */
 export default function AdminAcademic() {
+  const { t, label, formatError } = usePilotTranslation()
   const [tab, setTab] = useState<AcademicEntityKey>('groups')
   const [records, setRecords] = useState<AcademicCollection | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | Error | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<'all' | 'active' | 'inactive'>('all')
@@ -98,7 +100,7 @@ export default function AdminAcademic() {
     void listAcademicEntity(tab).then((result) => {
       if (active) setRecords(result)
     }).catch((cause) => {
-      if (active) setError(cause instanceof Error ? cause.message : 'No se han podido recuperar los datos.')
+      if (active) setError(cause instanceof Error ? cause : 'No se han podido recuperar los datos.')
     }).finally(() => {
       if (active) setLoading(false)
     })
@@ -199,7 +201,7 @@ export default function AdminAcademic() {
       else return
       refresh('Estado actualizado correctamente.')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se ha podido actualizar el estado.')
+      setError(cause instanceof Error ? cause : 'No se ha podido actualizar el estado.')
     } finally { setBusy(false) }
   }
 
@@ -218,7 +220,7 @@ export default function AdminAcademic() {
     } finally { setBusy(false) }
   }
 
-  const deleteLabel = tab === 'assignments' ? 'Eliminar asignación' : 'Eliminar grupo'
+  const deleteLabel = tab === 'assignments' ? t('delete_assignment') : t('delete_group')
 
   async function confirmDelete() {
     if ((tab !== 'groups' && tab !== 'assignments') || !pendingDelete || busy) return
@@ -230,38 +232,38 @@ export default function AdminAcademic() {
       await deleteAcademicRecord(tab, id)
       refresh(tab === 'groups' ? 'Grupo eliminado correctamente.' : 'Asignación eliminada correctamente.')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se ha podido eliminar el registro.')
+      setError(cause instanceof Error ? cause : 'No se ha podido eliminar el registro.')
     } finally { setBusy(false) }
   }
 
   return (
-    <section className="admin-academic" aria-label="Gestión académica">
-      <div className="academic-tabs" role="group" aria-label="Tipo de datos académicos">
+    <section className="admin-academic" aria-label={t('academic_area')}>
+      <div className="academic-tabs" role="group" aria-label={t('academic_types')}>
         {tabs.map((key) => (
           <button key={key} type="button" aria-pressed={tab === key}
             className={tab === key ? 'academic-tab-selected' : 'button-secondary'}
             disabled={busy || editing !== null} onClick={() => switchTab(key)}>
-            {academicEntities[key].name}
+            {label(academicEntities[key].name)}
           </button>
         ))}
       </div>
       <div className="academic-toolbar">
         <div>
-          <h3>{config.name}</h3>
-          <p className="academic-hint">Los filtros solo se aplican a la página de registros cargada.</p>
+          <h3>{label(config.name)}</h3>
+          <p className="academic-hint">{t('filter_hint')}</p>
         </div>
         <button className="button-secondary" type="button" disabled={loading || busy || editing !== null}
-          onClick={() => refresh()}>Actualizar</button>
+          onClick={() => refresh()}>{t('reload')}</button>
         {config.create && !editing && (
           <button type="button" disabled={loading || busy} onClick={() => void openCreateEditor()}>
-            + Nuevo registro
+            {t('new')}
           </button>
         )}
       </div>
 
-      {notice && <p className="academic-notice" role="status">{notice}</p>}
-      {error && <p className="error-message" role="alert">{error}</p>}
-      {loading && <p role="status">Cargando datos...</p>}
+      {notice && <p className="academic-notice" role="status">{label(notice)}</p>}
+      {error && <p className="error-message" role="alert">{formatError(error)}</p>}
+      {loading && <p role="status">{t('loading')}</p>}
       {!config.listPath && (
         <p className="groups-empty">El servidor aún no ofrece GET para {config.name.toLocaleLowerCase('ca')}. Esta sección estará disponible cuando se publique la consulta.</p>
       )}
@@ -285,13 +287,13 @@ export default function AdminAcademic() {
           onClose={() => setLinkingId(null)} onSaved={(message) => refresh(message)} />
       )}
       {pendingToggle !== null && toggled && (
-        <AppDialog className="academic-confirm" label="Confirmación del cambio de estado" busy={busy} onDismiss={() => setPendingToggle(null)}>
-          {error && <p role="alert" className="error-message">{error}</p>}
-          <p>¿Quieres {toggled.is_active === true ? 'desactivar' : 'activar'} el registro #{pendingToggle}? Se conservarán sus datos y su historial.</p>
+        <AppDialog className="academic-confirm" label={t('status_confirm')} busy={busy} onDismiss={() => setPendingToggle(null)}>
+          {error && <p role="alert" className="error-message">{formatError(error)}</p>}
+          <p>{t(toggled.is_active === true ? 'confirm_deactivate' : 'confirm_activate', { id: pendingToggle })}</p>
           <div className="academic-toolbar">
-            <button type="button" className="button-secondary" disabled={busy} onClick={() => setPendingToggle(null)}>Cancelar</button>
+            <button type="button" className="button-secondary" disabled={busy} onClick={() => setPendingToggle(null)}>{t('cancel')}</button>
             <button type="button" disabled={busy} onClick={() => void confirmToggle()}>
-              {busy ? 'Guardando...' : 'Confirmar cambio'}
+              {busy ? t('saving') : t('confirm_change')}
             </button>
           </div>
         </AppDialog>
@@ -299,16 +301,16 @@ export default function AdminAcademic() {
 
       {(tab === 'groups' || tab === 'assignments') && pendingDelete && (
         <AppDialog className="academic-confirm" label={deleteLabel} busy={busy} onDismiss={() => setPendingDelete(null)}>
-          {error && <p role="alert" className="error-message">{error}</p>}
+          {error && <p role="alert" className="error-message">{formatError(error)}</p>}
           {tab === 'groups' ? (
-            <p>¿Eliminar definitivamente el grupo <strong>{displayValue(pendingDelete, 'name')}</strong> del curso {displayValue(pendingDelete, 'academic_year')}?</p>
+            <p>{t('confirm_delete_group', { name: displayValue(pendingDelete, 'name'), year: displayValue(pendingDelete, 'academic_year') })}</p>
           ) : (
-            <p>¿Eliminar definitivamente la asignación de <strong>{displayValue(pendingDelete, 'teacher_name')}</strong> al grupo <strong>{displayValue(pendingDelete, 'group_name')}</strong> del curso {displayValue(pendingDelete, 'academic_year')}?</p>
+            <p>{t('confirm_delete_assignment', { teacher: displayValue(pendingDelete, 'teacher_name'), group: displayValue(pendingDelete, 'group_name'), year: displayValue(pendingDelete, 'academic_year') })}</p>
           )}
           <div className="academic-toolbar">
-            <button type="button" className="button-secondary" disabled={busy} onClick={() => setPendingDelete(null)}>Cancelar</button>
+            <button type="button" className="button-secondary" disabled={busy} onClick={() => setPendingDelete(null)}>{t('cancel')}</button>
             <button type="button" disabled={busy} onClick={() => void confirmDelete()}>
-              {busy ? 'Eliminando...' : deleteLabel}
+              {busy ? t('deleting') : deleteLabel}
             </button>
           </div>
         </AppDialog>
@@ -317,50 +319,50 @@ export default function AdminAcademic() {
       {records && !loading && (
         <>
           <div className="academic-filters">
-            <label htmlFor="academic-search">Buscar</label>
+            <label htmlFor="academic-search">{t('search')}</label>
             <input id="academic-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-              placeholder="Nombre, alias, NIA, curso o identificador" />
+              placeholder={t('search_hint')} />
             {['groups', 'enrollments', 'assignments'].includes(tab) && (
               <>
-                <label htmlFor="academic-active">Estado</label>
+                <label htmlFor="academic-active">{t('status')}</label>
                 <select id="academic-active" value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
-                  <option value="all">Todos</option>
-                  <option value="active">Activos</option>
-                  <option value="inactive">Inactivos</option>
+                  <option value="all">{t('all')}</option>
+                  <option value="active">{t('actives')}</option>
+                  <option value="inactive">{t('inactives')}</option>
                 </select>
               </>
             )}
           </div>
-          <p className="academic-hint">{filtered.length} coincidencias de {records.items.length} registros cargados.
+          <p className="academic-hint">{t('count_rows', { count: filtered.length, total: records.items.length })}
             {records.paginated && (records.total !== null ? ` Total declarado: ${records.total}.` : ' El servidor ha devuelto una página de datos.')}
           </p>
           <div className="academic-table-wrap">
             <table className="academic-table">
               <thead>
-                <tr><th scope="col">ID</th>{columns[tab].map((column) => <th scope="col" key={column.key}>{column.title}</th>)}
-                  <th scope="col">Acciones</th></tr>
+                <tr><th scope="col">ID</th>{columns[tab].map((column) => <th scope="col" key={column.key}>{label(column.title)}</th>)}
+                  <th scope="col">{t('actions')}</th></tr>
               </thead>
               <tbody>
                 {filtered.length === 0 && (
-                  <tr><td colSpan={columns[tab].length + 2}>No hay registros que coincidan.</td></tr>
+                  <tr><td colSpan={columns[tab].length + 2}>{t('no_rows')}</td></tr>
                 )}
                 {filtered.map((record, index) => {
                   const id = academicId(record)
                   return (
                     <tr key={id ?? `academic-${index}`}>
                       <td>{id ?? '—'}</td>
-                      {columns[tab].map((column) => <td key={column.key}>{displayAcademicValue(record, column.key)}</td>)}
+                      {columns[tab].map((column) => <td key={column.key}>{column.key === 'is_active' ? label(displayAcademicValue(record, column.key)) : displayAcademicValue(record, column.key)}</td>)}
                       <td>
                         <div className="academic-row-actions">
                           {id !== null && (
                             <button type="button" className="button-secondary" disabled={busy || editing !== null}
                               onClick={() => setSelectedId((previous) => previous === id ? null : id)}>
-                              {selectedId === id ? 'Cerrar' : 'Ver'}
+                              {selectedId === id ? t('close') : t('view')}
                             </button>
                           )}
                           {id !== null && config.edit && (
                             <button type="button" disabled={busy || editing !== null}
-                              onClick={() => { setPendingToggle(null); setEditing({ mode: 'edit', id }) }}>Editar</button>
+                              onClick={() => { setPendingToggle(null); setEditing({ mode: 'edit', id }) }}>{t('edit')}</button>
                           )}
                           {id !== null && tab === 'students' && (
                             <button type="button" className="button-secondary" disabled={busy || editing !== null}
@@ -387,7 +389,7 @@ export default function AdminAcademic() {
                                 setTab('assignments')
                                 setEditing({ mode: 'create', id: null, preset: { group_id: String(id) } })
                               }}>
-                              Asignar profesorado
+                              {t('assign')}
                             </button>
                           )}
                           {id !== null && tab === 'groups' && academicEntities.enrollments.create && (
@@ -398,7 +400,7 @@ export default function AdminAcademic() {
                                 setTab('enrollments')
                                 setEditing({ mode: 'create', id: null, preset: { group_id: String(id) } })
                               }}>
-                              Matricular alumnado
+                              {t('enroll')}
                             </button>
                           )}
                           {id !== null && (tab === 'groups' || tab === 'assignments') && record.can_delete === true && (
@@ -410,7 +412,7 @@ export default function AdminAcademic() {
                           {id !== null && config.canSetActive && typeof record.is_active === 'boolean' && (
                             <button type="button" className="button-secondary" disabled={busy || editing !== null}
                               onClick={() => { setSelectedId(null); setPendingToggle(id) }}>
-                              {record.is_active === true ? 'Desactivar' : 'Activar'}
+                              {record.is_active === true ? t('deactivate') : t('activate')}
                             </button>
                           )}
                         </div>
@@ -422,9 +424,9 @@ export default function AdminAcademic() {
             </table>
           </div>
           {selected && (
-            <AppDialog className="academic-detail" label={`Ficha del registro #${academicId(selected)}`} onDismiss={() => setSelectedId(null)}>
-              <div className="academic-toolbar"><h3>Ficha del registro #{academicId(selected)}</h3>
-                <button type="button" className="button-secondary" onClick={() => setSelectedId(null)}>Cerrar</button></div>
+            <AppDialog className="academic-detail" label={t('details', { id: academicId(selected) })} onDismiss={() => setSelectedId(null)}>
+              <div className="academic-toolbar"><h3>{t('details', { id: academicId(selected) })}</h3>
+                <button type="button" className="button-secondary" onClick={() => setSelectedId(null)}>{t('close')}</button></div>
               <dl>{Object.entries(selected).filter(([key]) => !['password', 'password_hash', 'session_version', 'can_delete'].includes(key))
                 .map(([key]) => <div key={key}><dt>{key}</dt><dd>{displayAcademicValue(selected, key)}</dd></div>)}</dl>
             </AppDialog>

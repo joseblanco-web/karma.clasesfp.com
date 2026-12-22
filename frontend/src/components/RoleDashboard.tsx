@@ -1,3 +1,5 @@
+import { usePilotTranslation } from '../i18n'
+import LanguageSelector from './LanguageSelector'
 import TeacherGroups from './TeacherGroups'
 import { useState } from 'react'
 import AdminReports from './AdminReports'
@@ -58,16 +60,17 @@ const RECORD_VIEWS = [
 ] as const
 
 function AdminRecords() {
+  const { label } = usePilotTranslation()
   const [view, setView] = useState<(typeof RECORD_VIEWS)[number]['id']>('movements')
 
   return (
     <>
-      <div className="academic-tabs" role="group" aria-label="Tipo de registro">
+      <div className="academic-tabs" role="group" aria-label={label("Tipo de registro")}>
         {RECORD_VIEWS.map(({ id, title }) => (
           <button key={id} type="button" aria-pressed={view === id}
             className={view === id ? 'academic-tab-selected' : 'button-secondary'}
             onClick={() => setView(id)}>
-            {title}
+            {label(title)}
           </button>
         ))}
       </div>
@@ -111,6 +114,7 @@ interface Props {
 export default function RoleDashboard({
   user, busy, error, onLogout, onChangePassword,
 }: Props) {
+  const { t, label } = usePilotTranslation()
   const [section, setSection] = useState<SectionId>('home')
   const [navLocked, setNavLocked] = useState(false)
   const items = itemsFor(user.role)
@@ -121,12 +125,12 @@ export default function RoleDashboard({
 
   return (
     <div className="dashboard-shell">
-      <aside className="sidebar" aria-label="Navegación principal">
+      <aside className="sidebar" aria-label={t('navigation')}>
         <div className="sidebar-brand">
           <div className="brand-mark" aria-hidden="true">K</div>
-          <div><strong>Karma FPGB</strong><small>{roleLabel(user.role)}</small></div>
+          <div><strong>Karma FPGB</strong><small>{label(roleLabel(user.role))}</small></div>
         </div>
-        <nav className="main-nav" aria-label="Secciones de tu rol">
+        <nav className="main-nav" aria-label={t('role_sections')}>
           {items.map((item) => (
             <button
               type="button"
@@ -136,7 +140,7 @@ export default function RoleDashboard({
               disabled={navLocked}
               onClick={() => setSection(item.id)}
             >
-              {item.title}
+              {label(item.title)}
             </button>
           ))}
         </nav>
@@ -149,11 +153,12 @@ export default function RoleDashboard({
             <span>{user.email}</span>
           </div>
           <div className="topbar-actions">
+            <LanguageSelector />
             <button className="button-secondary" type="button" onClick={onChangePassword} disabled={busy || navLocked}>
-              Cambiar contraseña
+              {t('change_password')}
             </button>
             <button type="button" onClick={onLogout} disabled={busy || navLocked}>
-              {busy ? 'Cerrando...' : 'Cerrar sesión'}
+              {busy ? t('signing_out') : t('sign_out')}
             </button>
           </div>
         </header>
@@ -163,9 +168,9 @@ export default function RoleDashboard({
               Tienes un registro múltiple en curso o pendiente de revisión. Finalízalo antes de cambiar de sección o cerrar sesión.
             </p>
           )}
-          <p className="eyebrow">{roleLabel(user.role)}</p>
-          <h1>{selected.title}</h1>
-          <p className="subtitle">{selected.description}</p>
+          <p className="eyebrow">{label(roleLabel(user.role))}</p>
+          <h1>{label(selected.title)}</h1>
+          <p className="subtitle">{label(selected.description)}</p>
 
           {user.role === 'ADMINISTRATOR' && section === 'home' ? (
             <AdminReports mode="summary" />
@@ -175,9 +180,9 @@ export default function RoleDashboard({
             <div className="feature-grid">
               {items.filter((item) => item.id !== 'home').map((item) => (
                 <button className="feature-card" type="button" key={item.id} disabled={navLocked} onClick={() => setSection(item.id)}>
-                  <strong>{item.title}</strong>
-                  <span>{item.description}</span>
-                  <small>Ver sección →</small>
+                  <strong>{label(item.title)}</strong>
+                  <span>{label(item.description)}</span>
+                  <small>{t('see_section')}</small>
                 </button>
               ))}
               {items.length === 0 && <p>Tu rol no tiene un panel configurado. Contacta con administración.</p>}
@@ -200,7 +205,7 @@ export default function RoleDashboard({
             <GroupRanking role={user.role === 'STUDENT' ? 'STUDENT' : user.role === 'TEACHER' ? 'TEACHER' : 'ADMINISTRATOR'} />
           ) : (
             <section className="placeholder-panel">
-              <h2>{selected.title}</h2>
+              <h2>{label(selected.title)}</h2>
               <p>
                 La navegación de esta sección está preparada. Las funciones y los datos estarán disponibles en el próximo módulo.
               </p>

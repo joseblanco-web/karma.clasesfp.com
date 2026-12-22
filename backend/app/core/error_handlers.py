@@ -14,6 +14,22 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
+class LocalizedError(Exception):
+    """Error de dominio con un código estable y un mensaje compatible."""
+
+    def __init__(self, message: str, *, code: str | None = None):
+        super().__init__(message)
+        self.code = code
+
+
+class LocalizedHTTPError(StarletteHTTPException):
+    """Conserva el detail anterior y añade el código de negocio al contrato."""
+
+    def __init__(self, status_code: int, error: LocalizedError):
+        super().__init__(status_code=status_code, detail=str(error))
+        self.business_code = error.code
+
+
 HTTP_ERROR_CODES = {
     400: "BAD_REQUEST",
     401: "AUTHENTICATION_REQUIRED",
@@ -36,7 +52,7 @@ def register_error_handlers(app: FastAPI) -> None:
     ) -> JSONResponse:
         """Devuelve una respuesta JSON con el estado, las cabeceras y el detalle del error HTTP."""
         detail = exc.detail
-        code = HTTP_ERROR_CODES.get(exc.status_code, "HTTP_ERROR")
+        code = (exc.business_code if isinstance(exc, LocalizedHTTPError) else None) or HTTP_ERROR_CODES.get(exc.status_code, "HTTP_ERROR")
         message = detail if isinstance(detail, str) else "La solicitud no se pudo completar."
 
         # Preservamos códigos de negocio existentes, por ejemplo

@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -108,6 +109,7 @@ function duplicateExplanation(
  * definitiva.
  */
 export default function AdminAcademicEditor({ entityKey, action, original, preset, onSuccess, onCancel }: Props) {
+  const { t, label, formatError } = usePilotTranslation()
   const config = academicEntities[entityKey]
   const spec: AcademicAction | undefined = config[action]
   const [values, setValues] = useState<FormValues>(() => ({ ...toFormValues(spec?.fields ?? [], original), ...preset }))
@@ -120,7 +122,7 @@ export default function AdminAcademicEditor({ entityKey, action, original, prese
   const [relatedLoading, setRelatedLoading] = useState(false)
   const [relatedError, setRelatedError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | Error | null>(null)
 
   useEffect(() => {
     let active = true
@@ -206,11 +208,11 @@ export default function AdminAcademicEditor({ entityKey, action, original, prese
           : field.kind === 'number' ? (value === '' ? null : Number(value))
             : typeof value === 'string' ? value.trim() : ''
         if (field.required && (parsed === '' || parsed === null)) {
-          throw new Error(`Completa el campo «${field.label}».`)
+          throw new Error(`Completa el campo «${label(field.label)}».`)
         }
         if (field.kind === 'number' && parsed !== null &&
           (typeof parsed !== 'number' || !Number.isSafeInteger(parsed) || parsed < 0)) {
-          throw new Error(`El campo «${field.label}» debe ser un entero válido.`)
+          throw new Error(`El campo «${label(field.label)}» debe ser un entero válido.`)
         }
         if (action === 'edit' && spec.method === 'PATCH' && parsed === previous) continue
         if (action === 'edit' && spec.method === 'PATCH' && parsed === '' &&
@@ -235,9 +237,9 @@ export default function AdminAcademicEditor({ entityKey, action, original, prese
         if (collision) throw new Error(collision)
       }
       await mutateAcademicEntity(spec, excludedId, payload, original)
-      onSuccess(`${action === 'create' ? 'Alta' : 'Modificación'} completada: ${config.name.toLocaleLowerCase('ca')}.`)
+      onSuccess(action === 'create' ? 'Registro creado correctamente.' : 'Registro actualizado correctamente.')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se ha podido guardar el registro.')
+      setError(cause instanceof Error ? cause : 'No se ha podido guardar el registro.')
     } finally {
       setBusy(false)
     }
@@ -251,7 +253,7 @@ export default function AdminAcademicEditor({ entityKey, action, original, prese
       <label className="academic-checkbox" htmlFor={inputId} key={field.name}>
         <input id={inputId} type="checkbox" checked={value === true} disabled={busy}
           onChange={(event) => setField(field.name, event.target.checked)} />
-        {field.label}
+        {label(field.label)}
       </label>
     )
 
@@ -304,15 +306,15 @@ export default function AdminAcademicEditor({ entityKey, action, original, prese
 
     return (
       <div className="academic-form-field" key={field.name}>
-        <label htmlFor={inputId}>{field.label}{field.required ? ' *' : ''}</label>
+        <label htmlFor={inputId}>{label(field.label)}{field.required ? ' *' : ''}</label>
         {field.kind === 'select' || (field.kind === 'number' && refs.length > 0) ? (
           <select id={inputId} value={typeof value === 'string' ? value : ''} disabled={busy}
             required={field.required} onChange={(event) => setField(field.name, event.target.value)}>
-            <option value="">Selecciona una opción...</option>
+            <option value="">{t('choose_option')}</option>
             {field.kind === 'select' ? field.options?.map((option) =>
               <option key={option} value={option}>{option}</option>) : <>
               {typeof value === 'string' && value && !refs.some((ref) => String(ref.id) === value) &&
-                <option value={value}>Identificador actual #{value} (fuera de la página cargada)</option>}
+                <option value={value}>{t('select_current_id', { id: value })}</option>}
               {refs.map((ref) => <option key={ref.id} value={ref.id}>{ref.label} (#{ref.id})</option>)}
             </>}
           </select>
@@ -326,32 +328,32 @@ export default function AdminAcademicEditor({ entityKey, action, original, prese
             aria-describedby={field.hint ? inputId + '-hint' : undefined}
             onChange={(event) => setField(field.name, event.target.value)} />
         )}
-        {field.hint && <small id={inputId + '-hint'} className="academic-hint">{field.hint}</small>}
+        {field.hint && <small id={inputId + '-hint'} className="academic-hint">{label(field.hint)}</small>}
         {field.name === 'teacher_user_id' && (
-          <small className="academic-hint">Solo se muestran cuentas de profesorado que no constan como inactivas en la página cargada.</small>
+          <small className="academic-hint">{t('teacher_notice')}</small>
         )}
       </div>
     )
   }
 
   return (
-    <AppDialog className="academic-editor" label={`${action === 'create' ? 'Crear' : 'Editar'} ${config.name}`} busy={busy} onDismiss={onCancel}>
+    <AppDialog className="academic-editor" label={`${action === 'create' ? t('create_dialog') : t('edit')} ${label(config.name)}`} busy={busy} onDismiss={onCancel}>
       <div className="academic-toolbar">
-        <h3>{action === 'create' ? 'Alta' : 'Edición'} · {config.name}</h3>
-        <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>Cerrar</button>
+        <h3>{action === 'create' ? t('create') : t('edit_title')} · {label(config.name)}</h3>
+        <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>{t('close')}</button>
       </div>
-      <p className="academic-hint">Los campos obligatorios están marcados con un asterisco. FastAPI realiza la validación definitiva.</p>
+      <p className="academic-hint">{t('format_fields')}</p>
       <form className="academic-form" onSubmit={(event) => void submit(event)}>
         <div className="academic-form-grid">{spec.fields.map(renderField)}</div>
-        {duplicate && <p className="error-message" role="alert">{duplicate}</p>}
+        {duplicate && <p className="error-message" role="alert">{label(duplicate)}</p>}
         {related && !fullSnapshot && (entityKey === 'enrollments' || entityKey === 'assignments') && (
-          <p className="academic-inline-warning">Las comprobaciones utilizan los registros cargados. FastAPI verifica la unicidad y la autorización.</p>
+          <p className="academic-inline-warning">{t('lookup_notice')}</p>
         )}
-        {error && <p role="alert" className="error-message">{error}</p>}
+        {error && <p role="alert" className="error-message">{formatError(error)}</p>}
         <div className="academic-toolbar academic-form-actions">
-          <button type="button" className="button-secondary" onClick={onCancel} disabled={busy}>Cancelar</button>
+          <button type="button" className="button-secondary" onClick={onCancel} disabled={busy}>{t('cancel')}</button>
           <button type="submit" disabled={busy || relatedLoading || duplicate !== null}>
-            {busy ? 'Guardando...' : 'Guardar datos'}
+            {busy ? t('saving') : t('save')}
           </button>
         </div>
       </form>
