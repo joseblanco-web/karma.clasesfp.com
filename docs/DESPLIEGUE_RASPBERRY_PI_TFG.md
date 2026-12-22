@@ -56,8 +56,22 @@ El panel **Configuración → Estado del servidor** consulta el endpoint adminis
 | Perfil de métricas | Se verificó la variable caddy en el proceso activo y el recolector devolvió el perfil caddy en Linux. |
 | Control de acceso | La ruta de métricas devolvió HTTP 401 sin sesión. La visualización con una sesión administradora quedó fuera de esa comprobación en producción. |
 
+### Actualización a v1.6.0 e internacionalización
+
+La Raspberry Pi se actualizó a [v1.6.0](https://github.com/joseblanco-web/karma.clasesfp.com/tree/v1.6.0), commit 1e5c7b8155d81881bd1f7022c413d8a35880d599. El frontend se compiló en Ubuntu-Karma a partir de ese commit y se transfirió a la Raspberry Pi. Antes de publicar el cambio se guardaron copias de SQLite, de la configuración y del frontend anterior. La revisión no introdujo cambios en el backend ni migraciones, por lo que la actualización se realizó con el servicio de API en marcha.
+
+El selector permite usar la interfaz en castellano o valenciano. Para profesorado, la ampliación cubre Mis grupos, ficha del alumnado, estadísticas, registro individual y múltiple de karma, anulaciones y diálogos de exportación. Para alumnado, cubre Mi karma, su historial y evolución, y el cambio de alias. También se localizaron avisos de validación y mensajes conocidos de la API. El detalle original se conserva como respaldo para errores sin traducción. Los textos guardados y las cabeceras de los CSV generados por el servidor conservan su idioma de origen. El [documento de internacionalización](PILOTO_INTERNACIONALIZACION.md) describe la cobertura y el contrato de errores.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Revisión desplegada | La Raspberry Pi quedó en el commit asociado a la etiqueta v1.6.0. |
+| Copia de seguridad | La copia de SQLite superó la comprobación de integridad previa a la publicación. |
+| Servicios y HTTPS | Caddy y el backend estaban activos. El dominio público sirvió el HTML actualizado y /api/health devolvió estado ok por HTTPS. |
+| Frontend publicado | El JavaScript descargado mediante Caddy coincidió byte a byte con el compilado. Se comprobó que incluía textos en castellano y valenciano. |
+| Pruebas por rol | Los recorridos con sesiones de profesorado y alumnado se probaron en desarrollo. En producción se verificaron la API y los recursos servidos. |
+
 ## Alcance y trabajo futuro
 Las comprobaciones HTTPS con resolución forzada a loopback no acreditan acceso desde una red externa. El mecanismo de rollback se incorporó al procedimiento, pero no se dispone de una prueba de recuperación controlada. Quedan pendientes la automatización de copias, la independencia del entorno virtual, la renovación TLS y las pruebas funcionales completas. No se incluyen cuentas, direcciones LAN ni rutas privadas.
 
 ## Fuentes
-Registros de despliegue de v1.4.0 y v1.5.0, comprobaciones en la Raspberry Pi y capturas de configuración del router aportadas para v1.4.0. [Repositorio público de Karma FPGB](https://github.com/joseblanco-web/karma.clasesfp.com).
+Registros de despliegue de v1.4.0, v1.5.0 y v1.6.0, comprobaciones en la Raspberry Pi y capturas de configuración del router aportadas para v1.4.0. [Repositorio público de Karma FPGB](https://github.com/joseblanco-web/karma.clasesfp.com).
