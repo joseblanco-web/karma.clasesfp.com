@@ -96,6 +96,7 @@ check_running_port() {
 
 start() {
     karma_read_ports --dev || return
+    export KARMA_SESSION_COOKIE_PORT="$KARMA_FRONTEND_PORT"
     export KARMA_ALLOWED_ORIGINS="${KARMA_ALLOWED_ORIGINS:-$(karma_default_origins --dev)}"
     check_running_port backend "$KARMA_BACKEND_PORT" 8000 || return
     check_running_port frontend "$KARMA_FRONTEND_PORT" 5173 || return

@@ -81,6 +81,8 @@ Abre la [aplicación en desarrollo](http://127.0.0.1:5174/) o la [documentación
 
 El instalador solo se necesita para preparar el entorno. En una instalación existente basta con exportar las variables y arrancar. Vite ajusta el destino del proxy y los lanzadores autorizan por defecto los orígenes locales correspondientes. Si exportas `KARMA_ALLOWED_ORIGINS` expresamente, incluye en esa lista el origen con el puerto que utilices.
 
+Los lanzadores locales usan un nombre de cookie de sesión distinto para cada puerto de la aplicación. En desarrollo se usa el puerto de Vite y en evaluación el de FastAPI. Al cambiar de puerto, inicia sesión en la nueva dirección. Si acabas de actualizar una instalación anterior, vuelve a iniciar sesión tras reiniciar Karma.
+
 ### Generar una entrega
 
 Para generar una entrega, se dispone del siguiente script:

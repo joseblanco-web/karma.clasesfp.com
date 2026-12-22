@@ -15,7 +15,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     """Parámetros que el proceso carga y valida al iniciar el backend.
 
-    Campos: session_secret, cookie_secure, allowed_origins."""
+    Campos: session_secret, session_cookie_port, cookie_secure, allowed_origins."""
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",
         env_prefix="KARMA_",
@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     )
 
     session_secret: SecretStr = Field(min_length=32)
+    session_cookie_port: int | None = Field(default=None, ge=1, le=65535)
     cookie_secure: bool = False
 
     allowed_origins: str = (

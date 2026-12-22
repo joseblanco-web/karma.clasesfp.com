@@ -35,6 +35,7 @@ if [[ $mode == --eval ]]; then
     printf 'Iniciando Karma FPGB en http://127.0.0.1:%s. Pulsa Ctrl+C para detenerlo.\n' "$KARMA_BACKEND_PORT"
     cd "$backend_dir"
     export KARMA_SERVE_FRONTEND=1
+    export KARMA_SESSION_COOKIE_PORT="$KARMA_BACKEND_PORT"
     exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$KARMA_BACKEND_PORT"
 fi
 
@@ -44,6 +45,7 @@ if [[ ! -x "$frontend_dir/node_modules/.bin/vite" ]]; then
 fi
 export KARMA_SERVE_FRONTEND=0
 export KARMA_RUNTIME_MODE=development
+export KARMA_SESSION_COOKIE_PORT="$KARMA_FRONTEND_PORT"
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     set +u

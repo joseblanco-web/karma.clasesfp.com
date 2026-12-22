@@ -14,7 +14,13 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from app.core.config import settings
 
 
-SESSION_COOKIE_NAME = "karma_session"
+# Los navegadores comparten las cookies de un host entre sus puertos.
+# Cada lanzador local selecciona el nombre mediante el puerto visible en el navegador.
+SESSION_COOKIE_NAME = (
+    "karma_session"
+    if settings.session_cookie_port is None
+    else f"karma_session_{settings.session_cookie_port}"
+)
 SESSION_IDLE_SECONDS = 30 * 60
 SESSION_ABSOLUTE_SECONDS = 8 * 60 * 60
 
