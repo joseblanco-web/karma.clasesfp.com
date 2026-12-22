@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { rankingGroups, readRanking } from '../api/groupRanking'
 import type { RankingData, RankingGroup, Role } from '../api/groupRanking'
@@ -13,6 +14,7 @@ type Props = { role: Role }
  * gestiona la entrada y salida de pantalla completa.
  */
 export default function GroupRanking({ role }: Props) {
+  const { t, formatError } = usePilotTranslation()
   const [groups, setGroups] = useState<RankingGroup[]>([])
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null)
   const [ranking, setRanking] = useState<RankingData | null>(null)
@@ -99,7 +101,7 @@ export default function GroupRanking({ role }: Props) {
   const nextAbove = myEntry && ranking
     ? [...ranking.entries].reverse().find((entry) => entry.points > myEntry.points)
     : null
-  const title = projector ? 'Clasificación — Modo proyector' : 'Clasificación del grupo'
+  const title = projector ? t('rankingView.projectorTitle') : t('rankingView.title')
 
   return (
     <section ref={rootRef} className={`karma-ranking${projector ? ' karma-ranking--projector' : ''}`}
@@ -107,82 +109,82 @@ export default function GroupRanking({ role }: Props) {
       <div className="karma-ranking-head">
         <div>
           <h2>{title}</h2>
-          <p>{projector ? 'Clasificación seudonimizada con alias' : 'Clasificación por karma del curso actual'}</p>
+          <p>{projector ? t('rankingView.projectorIntro') : t('rankingView.intro')}</p>
         </div>
         <div className="karma-ranking-actions">
           {projector ? (
-            <button type="button" onClick={closeProjector}>Salir del proyector</button>
+            <button type="button" onClick={closeProjector}>{t('rankingView.exit')}</button>
           ) : <>
             <button type="button" className="button-secondary" disabled={loadingRanking || loadingGroups}
-              onClick={() => setRefresh((n) => n + 1)}>Actualizar</button>
+              onClick={() => setRefresh((n) => n + 1)}>{t('rankingView.refresh')}</button>
             {canProject && <button type="button" disabled={selectedGroupId === null || loadingRanking}
-              onClick={startProjector}>Modo proyector</button>}
+              onClick={startProjector}>{t('rankingView.projector')}</button>}
           </>}
         </div>
       </div>
 
       {role !== 'STUDENT' && !projector && (
         <div className="karma-ranking-group">
-          <label htmlFor="karma-ranking-group-choice">Grupo</label>
+          <label htmlFor="karma-ranking-group-choice">{t('rankingView.group')}</label>
           <select id="karma-ranking-group-choice" value={selectedGroupId ?? ''} disabled={loadingGroups}
             onChange={(event) => setSelectedGroupId(Number(event.target.value))}>
-            {groups.length === 0 && <option value="">Ningún grupo disponible</option>}
+            {groups.length === 0 && <option value="">{t('rankingView.noGroup')}</option>}
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name} · {g.academic_year}</option>)}
           </select>
         </div>
       )}
       {!projector && !loadingGroups && role !== 'STUDENT' && groups.length === 0 && !error &&
-        <p className="karma-ranking-empty">No tienes grupos autorizados en el curso actual. Comprueba con administración que la asignación docente esté activa y que el curso del grupo coincida con el configurado.</p>}
-      {(loadingGroups || loadingRanking) && <p role="status" className="karma-ranking-status">Cargando la clasificación...</p>}
-      {error && <p className="error-message" role="alert">{error}</p>}
+        <p className="karma-ranking-empty">{t('rankingView.noAuthorized')}</p>}
+      {(loadingGroups || loadingRanking) && <p role="status" className="karma-ranking-status">{t('rankingView.loading')}</p>}
+      {error && <p className="error-message" role="alert">{formatError(error)}</p>}
       {ranking && !loadingRanking && <>
         <div className="karma-ranking-summary">
           <strong>{ranking.group.name}</strong>
-          <span>{ranking.group.academic_year} · {ranking.entries.length} participantes</span>
-          {!projector && <small>{ranking.visibility === 'NOMINAL' ? 'Vista nominal autorizada' : 'Vista con alias'}</small>}
+          <span>{ranking.group.academic_year} · {t('rankingView.participants', { count: ranking.entries.length })}</span>
+          {!projector && <small>{ranking.visibility === 'NOMINAL' ? t('rankingView.nominal') : t('rankingView.aliasView')}</small>}
         </div>
         {role === 'STUDENT' && ranking.entries.length > 0 && (
-          <section className="karma-ranking-player" aria-label="Tu posición">
+          <section className="karma-ranking-player" aria-label={t('rankingView.yourPosition')}>
             {myEntry ? (
               <>
                 <div className="karma-ranking-player-badge" aria-hidden="true">🏅</div>
                 <div className="karma-ranking-player-info">
-                  <span>TU POSICIÓN</span>
-                  <strong>#{myEntry.position} <small>de {ranking.entries.length}</small></strong>
-                  <p>{myEntry.alias} · {myEntry.points} puntos</p>
-                  {nextAbove ? <p>La siguiente posición con más puntos está a <strong>{nextAbove.points - myEntry.points} puntos</strong>.</p>
-                    : <p>¡Tienes la puntuación más alta del grupo! Sigue así.</p>}
+                  <span>{t('rankingView.yourPositionHeading')}</span>
+                  <strong>#{myEntry.position} <small>{t('rankingView.outOf', { total: ranking.entries.length })}</small></strong>
+                  <p>{myEntry.alias} · {t('rankingView.points', { count: myEntry.points })}</p>
+                  {nextAbove ? <p>{t('rankingView.gap')}{' · '}<strong>{t('rankingView.points', { count: nextAbove.points - myEntry.points })}</strong></p>
+                    : <p>{t('rankingView.top')}</p>}
                 </div>
               </>
             ) : (
-              <p>Consulta tu posición en la clasificación del grupo.</p>
+              <p>{t('rankingView.consult')}</p>
             )}
           </section>
         )}
         {ranking.entries.length === 0 ? (
-          <p className="karma-ranking-empty">Este grupo aún no tiene alumnado con matrícula activa.</p>
+          <p className="karma-ranking-empty">{t('rankingView.empty')}</p>
         ) : (
           <div className="karma-ranking-table-wrap">
             <table className="karma-ranking-table">
               <thead><tr>
-                <th scope="col">Posición</th>
-                <th scope="col">{ranking.visibility === 'NOMINAL' && !projector ? 'Alumno/a' : 'Alias'}</th>
-                <th scope="col">Nivel</th>
+                <th scope="col">{t('rankingView.position')}</th>
+                <th scope="col">{ranking.visibility === 'NOMINAL' && !projector ? t('rankingView.student') : t('rankingView.alias')}</th>
+                <th scope="col">{t('rankingView.level')}</th>
                 <th scope="col">Karma</th>
               </tr></thead>
               <tbody>{ranking.entries.map((entry, index) => (
                 <tr key={`${entry.alias}-${index}`} className={role === 'STUDENT' && myEntry?.alias === entry.alias ? 'karma-ranking-my-row' : undefined} aria-current={role === 'STUDENT' && myEntry?.alias === entry.alias ? 'true' : undefined}>
                   <td className="karma-ranking-place">{entry.position}</td>
-                  <td className="karma-ranking-name">{entry.display_name}{role === 'STUDENT' && myEntry?.alias === entry.alias && <span className="karma-ranking-you">Tu</span>}</td>
+                  <td className="karma-ranking-name">{entry.display_name}{role === 'STUDENT' && myEntry?.alias === entry.alias && <span className="karma-ranking-you">{t('rankingView.you')}</span>}</td>
                   <td>{entry.visual_indicator && <span aria-hidden="true">{entry.visual_indicator} </span>}
-                    {entry.level_name ?? 'Sin nivel asignado'}</td>
+                    {entry.level_name ?? t('rankingView.noLevel')}</td>
                   <td className="karma-ranking-score">{entry.points}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
         )}
-        <p className="karma-ranking-footnote">Los empates comparten posición. Las anotaciones anuladas no suman ni restan puntos.</p>
+        <p className="karma-ranking-footnote">{t('rankingView.footnote')}</p>
       </>}
     </section>
   )
