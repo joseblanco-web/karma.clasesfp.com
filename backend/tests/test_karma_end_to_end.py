@@ -69,6 +69,7 @@ def environment(tmp_path, monkeypatch):
     apply_migration(engine, versions, "c41e1b2a93d7")
     apply_migration(engine, versions, "8a9b2c3d4e5f")
     apply_migration(engine, versions, "71e8a9f3c524")
+    apply_migration(engine, versions, "91d2a6e5f703")
 
     with engine.connect() as connection:
         trigger_count = connection.exec_driver_sql(

@@ -8,6 +8,7 @@ from fastapi import (
     Depends,
     HTTPException,
     Query,
+    Response,
     status,
 )
 
@@ -17,16 +18,19 @@ from sqlalchemy.orm import Session
 from app.api.auth import check_request_origin
 from app.api.dependencies import get_db, require_roles
 
-from app.models import TeachingAssignment, User
+from app.models import Group, TeachingAssignment, User
 
 from app.schemas.teaching_assignment import (
     TeachingAssignmentCreate,
+    TeachingAssignmentListItem,
     TeachingAssignmentRead,
     TeachingAssignmentStatusRequest,
 )
 
 from app.services.teaching_assignment_service import (
+    ASSIGNMENT_CAN_BE_DELETED,
     create_assignment,
+    delete_unused_assignment,
     set_assignment_active,
     AssignmentNotFoundError,
     AssignmentConflictError,
@@ -61,7 +65,7 @@ def assignment_http_error(exc: Exception):
 
 @router.get(
     "", summary="Listar asignaciones docentes",
-    response_model=list[TeachingAssignmentRead],
+    response_model=list[TeachingAssignmentListItem],
 )
 def list_assignments(
     teacher_user_id: int | None = Query(
@@ -82,7 +86,12 @@ def list_assignments(
 
     Entrada: teacher_user_id, group_id, is_active, offset, limit."""
 
-    statement = select(TeachingAssignment)
+    statement = (
+        select(TeachingAssignment, User.first_name, User.last_name, Group.name,
+               Group.academic_year, ASSIGNMENT_CAN_BE_DELETED.label("can_delete"))
+        .join(User, User.id == TeachingAssignment.teacher_user_id)
+        .join(Group, Group.id == TeachingAssignment.group_id)
+    )
 
     if teacher_user_id is not None:
         statement = statement.where(
@@ -107,7 +116,16 @@ def list_assignments(
         .limit(limit)
     )
 
-    return db.scalars(statement).all()
+    return [
+        TeachingAssignmentListItem(
+            **TeachingAssignmentRead.model_validate(assignment).model_dump(),
+            teacher_name=f"{first_name} {last_name}",
+            group_name=group_name,
+            academic_year=year,
+            can_delete=can_delete,
+        )
+        for assignment, first_name, last_name, group_name, year, can_delete in db.execute(statement)
+    ]
 
 
 @router.get(
@@ -225,4 +243,22 @@ def deactivate_assignment(
         AssignmentConflictError,
         AssignmentValidationError,
     ) as exc:
+        raise assignment_http_error(exc) from None
+
+
+@router.delete(
+    "/{assignment_id}", summary="Eliminar una asignación sin actividad",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    dependencies=[Depends(check_request_origin)],
+    responses={404: {"description": "Asignación inexistente."}, 409: {"description": "Asignación protegida."}},
+)
+def delete_assignment(
+    assignment_id: int,
+    admin: User = Depends(require_roles("ADMINISTRATOR")),
+) -> None:
+    """Elimina la asignación si el docente no intervino en el historial del grupo."""
+    try:
+        delete_unused_assignment(assignment_id, admin.id)
+    except (AssignmentNotFoundError, AssignmentConflictError) as exc:
         raise assignment_http_error(exc) from None

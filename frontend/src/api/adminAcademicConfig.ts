@@ -10,6 +10,7 @@ export type AcademicField = {
   maxLength?: number
   minimum?: number
   maximum?: number
+  hint?: string
   pattern?: string
   nullable?: boolean
 }
@@ -47,7 +48,8 @@ export const academicEntities: Record<AcademicEntityKey, AcademicEntity> = {
           "label": "Curso académico",
           "kind": "text",
           "required": true,
-          "pattern": "^[0-9]{4}-[0-9]{4}$"
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "hint": "Formato AAAA-AAAA, con años consecutivos. Ejemplo: 2026-2027."
         }
       ],
       "required": [
@@ -95,6 +97,7 @@ export const academicEntities: Record<AcademicEntityKey, AcademicEntity> = {
           "required": false,
           "minLength": 1,
           "maxLength": 30,
+          "hint": "Opcional. Hasta 30 caracteres.",
           "nullable": true
         },
         {
@@ -115,7 +118,7 @@ export const academicEntities: Record<AcademicEntityKey, AcademicEntity> = {
       "fields": [
         { "name": "first_name", "label": "Nombre", "kind": "text", "required": true, "maxLength": 100 },
         { "name": "last_name", "label": "Apellidos", "kind": "text", "required": true, "maxLength": 150 },
-        { "name": "nia", "label": "NIA", "kind": "text", "required": false, "nullable": true, "maxLength": 30 }
+        { "name": "nia", "label": "NIA", "kind": "text", "required": false, "nullable": true, "maxLength": 30, "hint": "Opcional. Hasta 30 caracteres." }
       ], "required": []
     },
     "canSetActive": false

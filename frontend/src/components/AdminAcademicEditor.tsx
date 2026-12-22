@@ -320,11 +320,13 @@ export default function AdminAcademicEditor({ entityKey, action, original, prese
           <input id={inputId} type={field.kind === 'number' ? 'number' : 'text'}
             value={typeof value === 'string' ? value : ''}
             step={field.kind === 'number' ? '1' : undefined}
-            min={field.minimum ?? (field.kind === 'number' ? 0 : undefined)}
+            min={field.minimum ?? (field.kind === 'number' ? 1 : undefined)}
             max={field.maximum} minLength={field.minLength} maxLength={field.maxLength}
             pattern={field.pattern} required={field.required} disabled={busy}
+            aria-describedby={field.hint ? inputId + '-hint' : undefined}
             onChange={(event) => setField(field.name, event.target.value)} />
         )}
+        {field.hint && <small id={inputId + '-hint'} className="academic-hint">{field.hint}</small>}
         {field.name === 'teacher_user_id' && (
           <small className="academic-hint">Solo se muestran cuentas de profesorado que no constan como inactivas en la página cargada.</small>
         )}

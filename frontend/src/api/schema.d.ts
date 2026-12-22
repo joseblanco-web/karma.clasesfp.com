@@ -725,7 +725,11 @@ export interface paths {
         get: operations["get_assignment_api_admin_teaching_assignments__assignment_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar una asignación sin actividad
+         * @description Elimina la asignación si el docente no intervino en el historial del grupo.
+         */
+        delete: operations["delete_assignment_api_admin_teaching_assignments__assignment_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2241,6 +2245,28 @@ export interface components {
         TeachingAssignmentCreate: {
             /** Group Id */
             group_id: number;
+            /** Teacher User Id */
+            teacher_user_id: number;
+        };
+        /**
+         * TeachingAssignmentListItem
+         * @description Asignación con contexto y disponibilidad del borrado administrativo.
+         */
+        TeachingAssignmentListItem: {
+            /** Academic Year */
+            academic_year: string;
+            /** Can Delete */
+            can_delete: boolean;
+            /** Group Id */
+            group_id: number;
+            /** Group Name */
+            group_name: string;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Teacher Name */
+            teacher_name: string;
             /** Teacher User Id */
             teacher_user_id: number;
         };
@@ -4775,7 +4801,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TeachingAssignmentRead"][];
+                    "application/json": components["schemas"]["TeachingAssignmentListItem"][];
                 };
             };
             /** @description Autenticación necesaria o sesión inválida */
@@ -4915,6 +4941,69 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["KarmaApiErrorResponse"];
                 };
+            };
+            /** @description Datos o parámetros inválidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_assignment_api_admin_teaching_assignments__assignment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Karma-Request"?: string | null;
+            };
+            path: {
+                assignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Autenticación necesaria o sesión inválida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+            /** @description Permisos insuficientes o protección de origen */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KarmaApiErrorResponse"];
+                };
+            };
+            /** @description Asignación inexistente. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Asignación protegida. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Datos o parámetros inválidos */
             422: {

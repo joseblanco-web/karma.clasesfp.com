@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   academicId,
   academicText,
-  deleteEmptyGroup,
+  deleteAcademicRecord,
   listAcademicEntity,
   listAdminTeacherAccounts,
   setAcademicActive,
@@ -15,6 +15,7 @@ import type { AcademicEntityKey } from '../api/adminAcademicConfig'
 import AdminAcademicEditor from './AdminAcademicEditor'
 import AdminStudentAccount from './AdminStudentAccount'
 import { animalByCode } from '../api/academicAnimals'
+import { getSystemSettings } from '../api/adminSystem'
 import './AdminAcademic.css'
 
 type Props = { initialTab: 'groups' | 'students' }
@@ -205,17 +206,34 @@ export default function AdminAcademic({ initialTab }: Props) {
     } finally { setBusy(false) }
   }
 
-  async function confirmDeleteGroup() {
-    if (tab !== 'groups' || !pendingDelete || busy) return
+  async function openCreateEditor() {
+    if (tab !== 'groups') {
+      setEditing({ mode: 'create', id: null })
+      return
+    }
+    setBusy(true)
+    try {
+      const settings = await getSystemSettings()
+      setEditing({ mode: 'create', id: null, preset: { academic_year: settings.current_academic_year } })
+    } catch {
+      setEditing({ mode: 'create', id: null })
+      setError('No se pudo consultar el curso actual. Escríbelo manualmente.')
+    } finally { setBusy(false) }
+  }
+
+  const deleteLabel = tab === 'assignments' ? 'Eliminar asignación' : 'Eliminar grupo'
+
+  async function confirmDelete() {
+    if ((tab !== 'groups' && tab !== 'assignments') || !pendingDelete || busy) return
     const id = academicId(pendingDelete)
     if (id === null) return
     setBusy(true)
     setError(null)
     try {
-      await deleteEmptyGroup(id)
-      refresh('Grupo eliminado correctamente.')
+      await deleteAcademicRecord(tab, id)
+      refresh(tab === 'groups' ? 'Grupo eliminado correctamente.' : 'Asignación eliminada correctamente.')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se ha podido eliminar el grupo.')
+      setError(cause instanceof Error ? cause.message : 'No se ha podido eliminar el registro.')
     } finally { setBusy(false) }
   }
 
@@ -244,7 +262,7 @@ export default function AdminAcademic({ initialTab }: Props) {
           <p className="academic-hint">Los filtros solo se aplican a la página de registros cargada.</p>
         </div>
         {config.create && !editing && (
-          <button type="button" disabled={loading || busy} onClick={() => setEditing({ mode: 'create', id: null })}>
+          <button type="button" disabled={loading || busy} onClick={() => void openCreateEditor()}>
             + Nuevo registro
           </button>
         )}
@@ -288,14 +306,18 @@ export default function AdminAcademic({ initialTab }: Props) {
         </AppDialog>
       )}
 
-      {tab === 'groups' && pendingDelete && (
-        <AppDialog className="academic-confirm" label="Eliminar grupo" busy={busy} onDismiss={() => setPendingDelete(null)}>
+      {(tab === 'groups' || tab === 'assignments') && pendingDelete && (
+        <AppDialog className="academic-confirm" label={deleteLabel} busy={busy} onDismiss={() => setPendingDelete(null)}>
           {error && <p role="alert" className="error-message">{error}</p>}
-          <p>¿Eliminar definitivamente el grupo <strong>{displayValue(pendingDelete, 'name')}</strong> del curso {displayValue(pendingDelete, 'academic_year')}?</p>
+          {tab === 'groups' ? (
+            <p>¿Eliminar definitivamente el grupo <strong>{displayValue(pendingDelete, 'name')}</strong> del curso {displayValue(pendingDelete, 'academic_year')}?</p>
+          ) : (
+            <p>¿Eliminar definitivamente la asignación de <strong>{displayValue(pendingDelete, 'teacher_name')}</strong> al grupo <strong>{displayValue(pendingDelete, 'group_name')}</strong> del curso {displayValue(pendingDelete, 'academic_year')}?</p>
+          )}
           <div className="academic-toolbar">
             <button type="button" className="button-secondary" disabled={busy} onClick={() => setPendingDelete(null)}>Cancelar</button>
-            <button type="button" disabled={busy} onClick={() => void confirmDeleteGroup()}>
-              {busy ? 'Eliminando...' : 'Eliminar grupo'}
+            <button type="button" disabled={busy} onClick={() => void confirmDelete()}>
+              {busy ? 'Eliminando...' : deleteLabel}
             </button>
           </div>
         </AppDialog>
@@ -388,10 +410,10 @@ export default function AdminAcademic({ initialTab }: Props) {
                               Matricular alumnado
                             </button>
                           )}
-                          {id !== null && tab === 'groups' && record.can_delete === true && (
+                          {id !== null && (tab === 'groups' || tab === 'assignments') && record.can_delete === true && (
                             <button type="button" className="button-secondary" disabled={busy || editing !== null}
                               onClick={() => { setSelectedId(null); setPendingToggle(null); setError(null); setPendingDelete(record) }}>
-                              Eliminar grupo
+                              {deleteLabel}
                             </button>
                           )}
                           {id !== null && config.canSetActive && typeof record.is_active === 'boolean' && (

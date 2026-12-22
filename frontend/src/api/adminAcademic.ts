@@ -136,8 +136,8 @@ export async function setGroupActive(row: AcademicRecord): Promise<unknown> {
 }
 
 
-/** Elimina un grupo sin matrículas ni asignaciones docentes. */
-export async function deleteEmptyGroup(id: number): Promise<void> {
-  if (!Number.isSafeInteger(id) || id < 1) throw new Error('Grupo incorrecto.')
-  await request(`/api/admin/groups/${id}`, 'DELETE')
+/** Elimina un grupo o una asignación cuando el servidor confirma que es admisible. */
+export async function deleteAcademicRecord(entity: 'groups' | 'assignments', id: number): Promise<void> {
+  if (!Number.isSafeInteger(id) || id < 1) throw new Error('Identificador incorrecto.')
+  await request(`/api/admin/${entity === 'groups' ? 'groups' : 'teaching-assignments'}/${id}`, 'DELETE')
 }

@@ -32,3 +32,12 @@ class TeachingAssignmentStatusRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     expected: TeachingAssignmentRead
+
+
+class TeachingAssignmentListItem(TeachingAssignmentRead):
+    """Asignación con contexto y disponibilidad del borrado administrativo."""
+
+    can_delete: bool
+    teacher_name: str
+    group_name: str
+    academic_year: str

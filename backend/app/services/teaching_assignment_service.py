@@ -5,13 +5,15 @@ Ref: TFG_JOSE_BLANCO-pec2-v4.pdf | Sec. 2.4, 2.7, 2.8 | CU17, RF32, RF33, BR06""
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from app.db.session import SessionLocal
 
 from app.models import (
     AuditLog,
+    Enrollment,
+    KarmaTransaction,
     Group,
     SystemSettings,
     TeachingAssignment,
@@ -21,6 +23,23 @@ from app.models import (
 from app.schemas.teaching_assignment import (
     TeachingAssignmentCreate,
     TeachingAssignmentRead,
+)
+
+
+# El historial se atribuye al par docente–grupo, aunque la matrícula o
+# la asignación estén inactivas y aunque el movimiento haya sido anulado.
+ASSIGNMENT_CAN_BE_DELETED = ~exists(
+    select(1)
+    .select_from(KarmaTransaction)
+    .join(Enrollment, Enrollment.id == KarmaTransaction.enrollment_id)
+    .where(
+        Enrollment.group_id == TeachingAssignment.group_id,
+        or_(
+            KarmaTransaction.registered_by_user_id == TeachingAssignment.teacher_user_id,
+            KarmaTransaction.cancelled_by_user_id == TeachingAssignment.teacher_user_id,
+        ),
+    )
+    .correlate(TeachingAssignment)
 )
 
 
@@ -154,7 +173,13 @@ def create_assignment(
                     "en ese grupo"
                 )
 
+            # Los IDs eliminados siguen identificando eventos en la auditoría.
+            highest_id = db.scalar(select(func.max(TeachingAssignment.id))) or 0
+            highest_audited = db.scalar(select(func.max(AuditLog.entity_id)).where(
+                AuditLog.entity_type == "TeachingAssignment",
+            )) or 0
             assignment = TeachingAssignment(
+                id=max(highest_id, highest_audited) + 1,
                 teacher_user_id=data.teacher_user_id,
                 group_id=data.group_id,
                 is_active=True,
@@ -302,3 +327,27 @@ def set_assignment_active(
             "La operación incumple una restricción "
             "de integridad de la asignación"
         ) from exc
+
+
+def delete_unused_assignment(assignment_id: int, administrator_id: int) -> None:
+    """Borra y audita una asignación sin actividad del docente en el grupo."""
+    with SessionLocal.begin() as db:
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        assignment = db.get(TeachingAssignment, assignment_id)
+        if assignment is None:
+            raise AssignmentNotFoundError("La asignación no existe.")
+        previous = TeachingAssignmentRead.model_validate(assignment).model_dump()
+        try:
+            deleted_id = db.scalar(
+                delete(TeachingAssignment)
+                .where(TeachingAssignment.id == assignment_id, ASSIGNMENT_CAN_BE_DELETED)
+                .returning(TeachingAssignment.id)
+            )
+        except IntegrityError as exc:
+            raise AssignmentConflictError("La base ha rechazado el borrado de la asignación.") from exc
+        if deleted_id is None:
+            raise AssignmentConflictError(
+                "El docente ya ha registrado o anulado movimientos en este grupo. "
+                "Puedes desactivar la asignación."
+            )
+        audit_assignment(db, administrator_id, assignment_id, "UPDATE", previous, {"deleted": True})

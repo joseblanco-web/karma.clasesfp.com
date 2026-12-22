@@ -2162,6 +2162,55 @@
         "title": "TeachingAssignmentCreate",
         "type": "object"
       },
+      "TeachingAssignmentListItem": {
+        "description": "Asignación con contexto y disponibilidad del borrado administrativo.",
+        "properties": {
+          "academic_year": {
+            "title": "Academic Year",
+            "type": "string"
+          },
+          "can_delete": {
+            "title": "Can Delete",
+            "type": "boolean"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "integer"
+          },
+          "group_name": {
+            "title": "Group Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "teacher_name": {
+            "title": "Teacher Name",
+            "type": "string"
+          },
+          "teacher_user_id": {
+            "title": "Teacher User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "teacher_user_id",
+          "group_id",
+          "is_active",
+          "can_delete",
+          "teacher_name",
+          "group_name",
+          "academic_year"
+        ],
+        "title": "TeachingAssignmentListItem",
+        "type": "object"
+      },
       "TeachingAssignmentRead": {
         "description": "Datos públicos de una asignación docente.",
         "properties": {
@@ -6413,7 +6462,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/TeachingAssignmentRead"
+                    "$ref": "#/components/schemas/TeachingAssignmentListItem"
                   },
                   "title": "Response List Assignments Api Admin Teaching Assignments Get",
                   "type": "array"
@@ -6558,6 +6607,87 @@
       }
     },
     "/api/admin/teaching-assignments/{assignment_id}": {
+      "delete": {
+        "description": "Elimina la asignación si el docente no intervino en el historial del grupo.",
+        "operationId": "delete_assignment_api_admin_teaching_assignments__assignment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "title": "Assignment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Karma-Request",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Karma-Request"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Autenticación necesaria o sesión inválida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Permisos insuficientes o protección de origen"
+          },
+          "404": {
+            "description": "Asignación inexistente."
+          },
+          "409": {
+            "description": "Asignación protegida."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Datos o parámetros inválidos"
+          }
+        },
+        "security": [
+          {
+            "KarmaSession": []
+          }
+        ],
+        "summary": "Eliminar una asignación sin actividad",
+        "tags": [
+          "Gestión académica - Asignaciones docentes"
+        ]
+      },
       "get": {
         "description": "Consulta una asignación concreta.\n\nEntrada: assignment_id.",
         "operationId": "get_assignment_api_admin_teaching_assignments__assignment_id__get",
