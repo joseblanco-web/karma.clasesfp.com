@@ -1,14 +1,10 @@
 # Despliegue de Karma FPGB en Raspberry Pi
+## Contexto y arquitectura
+Karma FPGB se ha desplegado sobre una Raspberry Pi 3 Model B+ con Debian 12 y arquitectura ARM de 64 bits. El backend utiliza Python 3.11.2, FastAPI y Uvicorn; la persistencia se realiza con SQLite y las migraciones se gestionan mediante Alembic. systemd mantiene el proceso del backend, que escucha exclusivamente en 127.0.0.1:8000. Caddy sirve el frontend React compilado, reenvía las peticiones /api/* y proporciona HTTPS bajo un mismo origen. Las rutas de navegación SPA recurren a index.html cuando no existe el archivo solicitado.
 
-La aplicación se publica en [karma.clasesfp.com](https://karma.clasesfp.com/). Uvicorn ejecuta FastAPI en la interfaz de bucle invertido, con SQLite como base de datos. Caddy recibe las peticiones del navegador, sirve la interfaz compilada y reenvía las peticiones de la API al backend. El frontend y la API comparten el mismo origen HTTPS.
+![Arquitectura de producción desde el navegador hasta SQLite](imagenes/raspberry-pi-arquitectura.png)
 
-## DNS dinámico y HTTPS
-
-El registro CNAME de karma.clasesfp.com apunta a jblancov.ddns.net. El nombre DDNS permite que el dominio siga resolviendo si cambia la dirección IP del acceso a Internet. No se verificó desde qué equipo se actualiza el nombre DDNS ni cómo se configura el reenvío de puertos del router.
-
-Se comprobó que HTTP redirige a HTTPS con estado 308 y que el certificado presentado por Caddy corresponde a karma.clasesfp.com y fue emitido por Let's Encrypt.
-
-## Configuración de Caddy
+### Configuración de Caddy
 
 ~~~caddyfile
 karma.clasesfp.com {
@@ -26,19 +22,19 @@ karma.clasesfp.com {
 }
 ~~~
 
-La directiva try_files permite abrir rutas de la aplicación de página única. El bloque /api/* conserva esas peticiones en el backend. El servicio karma-fpgb se gestiona mediante systemd. El equipo observado es una Raspberry Pi 3 Model B Plus Rev 1.3 con Debian 12 Bookworm, Caddy 2.11.9, Python 3.11.2 y SQLite 3.40.1.
+## Red y seguridad
+El CNAME de karma.clasesfp.com apunta a jblancov.ddns.net, un nombre DDNS de No-IP. El cliente DDNS está configurado en el router DIGI. Las reglas NAT activadas trasladan los puertos 80 TCP y 443 TCP/UDP al servidor. UFW controla el tráfico. Se observó una redirección HTTP 308 y un certificado Let's Encrypt (YE2), válido desde el 26 de octubre de 2026 hasta el 24 de enero de 2027. La renovación posterior no se ha verificado. El puerto interno del backend no se expone directamente. Pi-hole y OpenVPN coexisten como servicios independientes.
 
-## Actualización y comprobaciones
+## Separación de entornos
+Desarrollo: Ubuntu sobre WSL, Vite en 5173 y backend en 8000. Evaluación: Ubuntu 24.04, Python 3.12 y frontend compilado servido por FastAPI. Producción: Debian 12, Python 3.11.2, frontend estático servido por Caddy y backend gestionado por systemd. La compilación se realiza en Ubuntu-Karma, no en la Raspberry Pi durante la actualización documentada.
 
-Para desplegar v1.4.0 se preparó el código desde la etiqueta pública, correspondiente al commit 197cddb. El frontend se compiló fuera de la Raspberry Pi y se comprobó la huella del archivo transferido. Se detuvo el backend para generar una copia consistente de SQLite y aplicar las migraciones a una copia de trabajo.
+## Actualización y validación
+El 22 de diciembre de 2026 se actualizó a v1.4.0 (commit 197cddb23267a11cb39679ed9e3086182659dca4), usando código del repositorio público joseblanco-web/karma.clasesfp.com. Se verificó el entregable SHA-256 y su revisión, se preparó una instalación de staging y se transfirió el frontend compilado. Tras detener el backend se generó una copia SQLite y se migró otra copia de 8a9b2c3d4e5f a 91d2a6e5f703. Se verificaron integridad, claves foráneas y conservación de datos de las 11 tablas anteriores. Tras la publicación se comprobaron systemd, API local y entrega de HTML y JavaScript mediante HTTPS contra Caddy.
 
-| Comprobación | Resultado observado |
-| --- | --- |
-| Integridad de SQLite y claves foráneas | Correctas antes de activar la revisión nueva |
-| Migraciones de Alembic | De 8a9b2c3d4e5f a 91d2a6e5f703 |
-| Conservación de los datos | Coincidencia de las filas de las 11 tablas de la aplicación |
-| Arranque del backend | Servicio systemd activo y respuesta satisfactoria de /api/health en el puerto local 8000 |
-| Publicación por HTTPS | Respuesta de la página principal, del JavaScript compilado y de /api/health a través de Caddy |
-| Redirección HTTP | Estado 308 hacia la URL HTTPS |
+![Flujo de actualización, validación y recuperación](imagenes/raspberry-pi-flujo-despliegue.png)
 
-Las comprobaciones de HTTPS se hicieron contra Caddy en la propia Raspberry Pi, usando el dominio público como nombre del servidor.
+## Alcance y trabajo futuro
+Las comprobaciones HTTPS con resolución forzada a loopback no acreditan acceso desde una red externa. El mecanismo de rollback se incorporó al procedimiento, pero no se dispone de una prueba de recuperación controlada. Quedan pendientes la automatización de copias, la independencia del entorno virtual, la renovación TLS y las pruebas funcionales completas. No se incluyen cuentas, direcciones LAN ni rutas privadas.
+
+## Fuentes
+Registro del despliegue v1.4.0, inventario del servidor y capturas de configuración del router aportados el 22/12/2026. Repositorio: https://github.com/joseblanco-web/karma.clasesfp.com . La redacción refleja las evidencias aportadas; no se ha ejecutado una nueva verificación.
