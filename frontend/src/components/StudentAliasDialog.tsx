@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -13,6 +14,7 @@ type Props = { currentAlias: string; onClose: () => void; onSaved: (alias: strin
  * abierto el formulario.
  */
 export default function StudentAliasDialog({ currentAlias, onClose, onSaved }: Props) {
+  const { t, label } = usePilotTranslation()
   const [alias, setAlias] = useState(currentAlias)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -29,27 +31,27 @@ export default function StudentAliasDialog({ currentAlias, onClose, onSaved }: P
       const result = await changeOwnAlias(alias, currentAlias)
       onSaved(result.alias)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Error desconocido.')
+      setError(cause instanceof Error ? cause.message : t('roleWorkspace.error_desconocido'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <AppDialog className="student-alias-dialog" label="Cambiar mi alias" busy={busy} onDismiss={onClose}>
+    <AppDialog className="student-alias-dialog" label={t('roleWorkspace.cambiar_mi_alias')} busy={busy} onDismiss={onClose}>
       <form onSubmit={(event) => void submit(event)}>
-        <h2 id="student-alias-heading">Cambiar mi alias</h2>
-        <p>El alias aparece en la clasificación del grupo. Tu nombre real y las anotaciones de karma se conservan.</p>
-        <label htmlFor="new-student-alias">Alias nuevo</label>
+        <h2 id="student-alias-heading">{t('roleWorkspace.cambiar_mi_alias')}</h2>
+        <p>{t('roleWorkspace.el_alias_aparece_en_la_clasificacion_del_grupo_tu_nombre_real_y_las_anotaciones_de_karma_se_conservan')}</p>
+        <label htmlFor="new-student-alias">{t('roleWorkspace.alias_nuevo')}</label>
         <input id="new-student-alias" autoFocus required minLength={3} maxLength={20}
           pattern="[A-Za-z0-9]{3,20}" value={alias} disabled={busy}
           autoComplete="off" onChange={(event) => setAlias(event.target.value)} />
-        <small>De 3 a 20 letras sin acentos o números, sin espacios. Debe ser único en el grupo.</small>
-        {error && <p role="alert" className="error-message">{error}</p>}
+        <small>{t('roleWorkspace.de_3_a_20_letras_sin_acentos_o_numeros_sin_espacios_debe_ser_unico_en_el_grupo')}</small>
+        {error && <p role="alert" className="error-message">{label(error)}</p>}
         <div className="student-alias-actions">
-          <button type="button" className="button-secondary" onClick={onClose} disabled={busy}>Cancelar</button>
+          <button type="button" className="button-secondary" onClick={onClose} disabled={busy}>{t('userEditor.cancel')}</button>
           <button type="submit" disabled={busy || !valid || alias === currentAlias}>
-            {busy ? 'Guardando…' : 'Guardar alias'}
+            {busy ? t('roleWorkspace.guardando') : t('roleWorkspace.guardar_alias')}
           </button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import { useEffect, useState } from 'react'
 
 type Summary = {
@@ -24,6 +25,7 @@ type Summary = {
  * al cambiar la consulta.
  */
 export default function TeacherGroupSummary({ groupId, revision }: { groupId: number; revision: number }) {
+  const { t, label, i18n } = usePilotTranslation()
   const [summary, setSummary] = useState<Summary | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -47,46 +49,46 @@ export default function TeacherGroupSummary({ groupId, revision }: { groupId: nu
     }).then((value) => {
       if (!controller.signal.aborted) setSummary(value)
     }).catch((cause: unknown) => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Error de conexión.')
+      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : t('roleWorkspace.error_de_conexion'))
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false)
     })
     return () => controller.abort()
   }, [groupId, revision, startDate, endDate])
 
-  const fmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 })
+  const fmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 })
   const value = (n: number | null) => n === null ? '—' : fmt.format(n)
   return (
-    <section className="students-card" aria-label="Resumen de karma del grupo">
-      <h3>Resumen de karma del grupo</h3>
+    <section className="students-card" aria-label={t('roleWorkspace.resumen_de_karma_del_grupo')}>
+      <h3>{t('roleWorkspace.resumen_de_karma_del_grupo')}</h3>
       <div className="catalog-filters">
-        <label htmlFor={`group-summary-from-${groupId}`}>Desde</label>
+        <label htmlFor={`group-summary-from-${groupId}`}>{t('roleWorkspace.desde')}</label>
         <input id={`group-summary-from-${groupId}`} type="date" value={startDate}
           onChange={(event) => setStartDate(event.target.value)} />
-        <label htmlFor={`group-summary-to-${groupId}`}>Hasta</label>
+        <label htmlFor={`group-summary-to-${groupId}`}>{t('roleWorkspace.hasta_2')}</label>
         <input id={`group-summary-to-${groupId}`} type="date" value={endDate}
           onChange={(event) => setEndDate(event.target.value)} />
         <button type="button" className="button-secondary"
           onClick={() => { setStartDate(''); setEndDate('') }}
-          disabled={!startDate && !endDate}>Todo el curso</button>
+          disabled={!startDate && !endDate}>{t('roleWorkspace.todo_el_curso')}</button>
       </div>
-      {loading && <p role="status">Cargando resumen...</p>}
-      {error && <p role="alert" className="error-message">{error}</p>}
+      {loading && <p role="status">{t('roleWorkspace.cargando_resumen')}</p>}
+      {error && <p role="alert" className="error-message">{label(error)}</p>}
       {summary && (
         <>
-          <p className="students-note">El karma y los niveles son actuales. Las anotaciones y las conductas más frecuentes corresponden al periodo seleccionado.</p>
+          <p className="students-note">{t('roleWorkspace.el_karma_y_los_niveles_son_actuales_las_anotaciones_y_las_conductas_mas_frecuentes_corresponden_al_periodo_seleccionado')}</p>
           <dl className="group-summary-stats">
-            <div><dt>Alumnos activos</dt><dd>{summary.active_students}</dd></div>
-            <div><dt>Karma total inicial</dt><dd>{value(summary.total_initial_karma)}</dd></div>
-            <div><dt>Karma total actual</dt><dd>{value(summary.total_current_karma)}</dd></div>
-            <div><dt>Media actual</dt><dd>{value(summary.average_current_karma)}</dd></div>
-            <div><dt>Mínimo / máximo</dt><dd>{value(summary.minimum_current_karma)} / {value(summary.maximum_current_karma)}</dd></div>
-            <div><dt>Movimientos positivos</dt><dd>{summary.positive_movements}</dd></div>
-            <div><dt>Movimientos negativos</dt><dd>{summary.negative_movements}</dd></div>
-            <div><dt>Movimientos anulados</dt><dd>{summary.cancelled_movements}</dd></div>
+            <div><dt>{t('roleWorkspace.alumnos_activos')}</dt><dd>{summary.active_students}</dd></div>
+            <div><dt>{t('roleWorkspace.karma_total_inicial')}</dt><dd>{value(summary.total_initial_karma)}</dd></div>
+            <div><dt>{t('roleWorkspace.karma_total_actual')}</dt><dd>{value(summary.total_current_karma)}</dd></div>
+            <div><dt>{t('roleWorkspace.media_actual')}</dt><dd>{value(summary.average_current_karma)}</dd></div>
+            <div><dt>{t('roleWorkspace.minimo_maximo')}</dt><dd>{value(summary.minimum_current_karma)} / {value(summary.maximum_current_karma)}</dd></div>
+            <div><dt>{t('roleWorkspace.movimientos_positivos')}</dt><dd>{summary.positive_movements}</dd></div>
+            <div><dt>{t('roleWorkspace.movimientos_negativos')}</dt><dd>{summary.negative_movements}</dd></div>
+            <div><dt>{t('roleWorkspace.movimientos_anulados')}</dt><dd>{summary.cancelled_movements}</dd></div>
           </dl>
           {summary.level_distribution && summary.level_distribution.length > 0 && <>
-            <h4>Distribución del alumnado por niveles</h4>
+            <h4>{t('roleWorkspace.distribucion_del_alumnado_por_niveles')}</h4>
             <dl className="group-summary-stats">
               {summary.level_distribution.map((level) => (
                 <div key={level.level_name}>
@@ -97,11 +99,11 @@ export default function TeacherGroupSummary({ groupId, revision }: { groupId: nu
             </dl>
           </>}
           {summary.frequent_behaviors && <>
-            <h4>Conductas más frecuentes (periodo seleccionado)</h4>
+            <h4>{t('roleWorkspace.conductas_mas_frecuentes_periodo_seleccionado')}</h4>
             {summary.frequent_behaviors.length ? (
               <div className="student-table-scroll">
                 <table className="student-table">
-                  <thead><tr><th scope="col">Conducta</th><th scope="col">Puntos</th><th scope="col">Anotaciones</th></tr></thead>
+                  <thead><tr><th scope="col">{t('catalog.behavior')}</th><th scope="col">{t('catalog.points')}</th><th scope="col">{t('movements')}</th></tr></thead>
                   <tbody>{summary.frequent_behaviors.map((item) => (
                     <tr key={item.behavior_name + ':' + item.points}>
                       <td>{item.behavior_name}</td><td>{item.points > 0 ? '+' : ''}{item.points}</td>
@@ -110,9 +112,9 @@ export default function TeacherGroupSummary({ groupId, revision }: { groupId: nu
                   ))}</tbody>
                 </table>
               </div>
-            ) : <p className="students-note">No hay anotaciones válidas en este periodo.</p>}
+            ) : <p className="students-note">{t('roleWorkspace.no_hay_anotaciones_validas_en_este_periodo')}</p>}
           </>}
-          <p className="students-note">Los indicadores corresponden a matrículas activas. Los movimientos anulados no alteran el saldo.</p>
+          <p className="students-note">{t('roleWorkspace.los_indicadores_corresponden_a_matriculas_activas_los_movimientos_anulados_no_alteran_el_saldo')}</p>
         </>
       )}
     </section>

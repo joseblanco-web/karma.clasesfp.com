@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useState } from 'react'
 
@@ -8,6 +9,7 @@ import { useState } from 'react'
  * formulario para revisarlo.
  */
 export default function GroupHistoryExport({ groupId, disabled = false }: { groupId: number; disabled?: boolean }) {
+  const { t, label } = usePilotTranslation()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -43,33 +45,33 @@ export default function GroupHistoryExport({ groupId, disabled = false }: { grou
       setOpen(false)
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se ha podido exportar el historial.")
+      setError(cause instanceof Error ? cause.message : t('roleWorkspace.no_se_ha_podido_exportar_el_historial'))
     } finally {
       setBusy(false)
     }
   }
 
   return <>
-    <button type="button" className="button-secondary" disabled={disabled} onClick={() => { setError(null); setOpen(true) }}>Exportar historial de karma (CSV)</button>
-    {open && <AppDialog className="student-detail-block" label="Exportar historial de karma" busy={busy} onDismiss={() => setOpen(false)}>
-      <h3>Exportar historial de karma</h3>
+    <button type="button" className="button-secondary" disabled={disabled} onClick={() => { setError(null); setOpen(true) }}>{t('roleWorkspace.exportar_historial_de_karma_csv')}</button>
+    {open && <AppDialog className="student-detail-block" label={t('roleWorkspace.exportar_historial_de_karma')} busy={busy} onDismiss={() => setOpen(false)}>
+      <h3>{t('roleWorkspace.exportar_historial_de_karma')}</h3>
       <div className="catalog-filters">
-        <label htmlFor={`export-from-${groupId}`}>Exportar desde</label>
+        <label htmlFor={`export-from-${groupId}`}>{t('roleWorkspace.exportar_desde')}</label>
         <input id={`export-from-${groupId}`} type="date" value={startDate}
           disabled={disabled || busy} onChange={(event) => setStartDate(event.target.value)} />
-        <label htmlFor={`export-to-${groupId}`}>hasta</label>
+        <label htmlFor={`export-to-${groupId}`}>{t('roleWorkspace.hasta')}</label>
         <input id={`export-to-${groupId}`} type="date" value={endDate}
           disabled={disabled || busy} onChange={(event) => setEndDate(event.target.value)} />
         <button type="button" className="button-secondary"
           disabled={disabled || busy || (!startDate && !endDate)}
-          onClick={() => { setStartDate(''); setEndDate(''); setError(null) }}>Todo el historial</button>
+          onClick={() => { setStartDate(''); setEndDate(''); setError(null) }}>{t('roleWorkspace.todo_el_historial')}</button>
       </div>
       <button type="button" className="button-secondary" disabled={disabled || busy}
         onClick={() => void download()}>
-        {busy ? 'Exportando…' : 'Exportar historial de karma (CSV)'}
+        {busy ? t('roleWorkspace.exportando') : t('roleWorkspace.exportar_historial_de_karma_csv')}
       </button>
-      {error && <p role="alert" className="error-message">{error}</p>}
-      <button type="button" className="button-secondary" disabled={busy} onClick={() => setOpen(false)}>Cerrar</button>
+      {error && <p role="alert" className="error-message">{label(error)}</p>}
+      <button type="button" className="button-secondary" disabled={busy} onClick={() => setOpen(false)}>{t('userEditor.close')}</button>
     </AppDialog>}
   </>
 }

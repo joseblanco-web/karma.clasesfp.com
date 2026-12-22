@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useState } from 'react'
 
@@ -10,6 +11,7 @@ type Props = { groupId: number; groupName: string; disabled?: boolean }
  * el contexto.
  */
 export default function ClassroomCredentialsExport({ groupId, groupName, disabled = false }: Props) {
+  const { t, label } = usePilotTranslation()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -47,7 +49,7 @@ export default function ClassroomCredentialsExport({ groupId, groupName, disable
       URL.revokeObjectURL(url)
       setConfirming(false)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se ha podido descargar el CSV.')
+      setError(cause instanceof Error ? cause.message : t('roleWorkspace.no_se_ha_podido_descargar_el_csv'))
     } finally {
       setBusy(false)
     }
@@ -57,20 +59,20 @@ export default function ClassroomCredentialsExport({ groupId, groupName, disable
     <div className="classroom-credentials-export">
         <button type="button" className="button-secondary"
           disabled={disabled || busy} onClick={() => { setError(null); setConfirming(true) }}>
-          Exportar credenciales de aula
+          {t('roleWorkspace.exportar_credenciales_de_aula')}
         </button>
       {confirming && (
-        <AppDialog className="system-confirm" label="Exportar credenciales de aula" busy={busy} onDismiss={() => setConfirming(false)}>
-          <p role="alert"><strong>Atención: operación irreversible.</strong> Se generarán contraseñas nuevas para todo el alumnado activo de <strong>{groupName}</strong>. Las contraseñas anteriores y las sesiones abiertas dejarán de funcionar. Descarga el archivo una sola vez, entrega cada credencial individualmente y elimina el CSV al terminar.</p>
+        <AppDialog className="system-confirm" label={t('roleWorkspace.exportar_credenciales_de_aula')} busy={busy} onDismiss={() => setConfirming(false)}>
+          <p role="alert"><strong>{t('roleWorkspace.atencion_operacion_irreversible')}</strong> {" "}{t('roleWorkspace.se_generaran_contrasenas_nuevas_para_todo_el_alumnado_activo_de')}{" "} <strong>{groupName}</strong>{t('roleWorkspace.las_contrasenas_anteriores_y_las_sesiones_abiertas_dejaran_de_funcionar_descarga_el_archivo_una_sola_vez_entrega_cada_credencial_individualmente_y_elimina_el_csv_al_terminar')}</p>
           <div className="bulk-actions">
             <button type="button" className="button-secondary" disabled={busy}
-              onClick={() => { setConfirming(false); setError(null) }}>Cancelar</button>
+              onClick={() => { setConfirming(false); setError(null) }}>{t('userEditor.cancel')}</button>
             <button type="button" disabled={busy || disabled}
               onClick={() => void exportCredentials()}>
-              {busy ? 'Generando credenciales…' : 'Confirmar y descargar CSV'}
+              {busy ? t('roleWorkspace.generando_credenciales') : t('roleWorkspace.confirmar_y_descargar_csv')}
             </button>
           </div>
-          {error && <p role="alert" className="error-message">{error}</p>}
+          {error && <p role="alert" className="error-message">{label(error)}</p>}
         </AppDialog>
       )}
     </div>

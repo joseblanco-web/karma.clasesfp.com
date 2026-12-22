@@ -1,3 +1,4 @@
+import { usePilotTranslation } from '../i18n'
 import AppDialog from './AppDialog'
 import { useEffect, useState } from 'react'
 import TeacherKarmaForm from './TeacherKarmaForm'
@@ -56,11 +57,11 @@ function currentLevel(summary: TeacherKarmaSummary): string | null {
   return null
 }
 
-function formatTimestamp(value: unknown): string {
+function formatTimestamp(value: unknown, language: string): string {
   if (typeof value !== 'string' || !value) return 'Fecha no disponible'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('es-ES', {
+  return new Intl.DateTimeFormat(language, {
     dateStyle: 'short',
     timeStyle: 'short',
   }).format(date)
@@ -83,6 +84,7 @@ export default function TeacherStudentDetail({
   groupName,
   onBack,
 }: Props) {
+  const { t, label, i18n } = usePilotTranslation()
   const [summary, setSummary] = useState<TeacherKarmaSummary | null>(null)
   const [history, setHistory] = useState<TeacherKarmaHistory | null>(null)
   const [summaryLoading, setSummaryLoading] = useState(true)
@@ -146,10 +148,10 @@ export default function TeacherStudentDetail({
   const to = Math.min(offset + pageSize, total)
 
   return (
-    <AppDialog className="student-detail" label={`Ficha de ${studentName}`} onDismiss={onBack}>
+    <AppDialog className="student-detail" label={t('roleWorkspace.student_detail', { name: studentName })} onDismiss={onBack}>
       <div className="groups-toolbar">
         <button type="button" className="button-secondary" onClick={onBack}>
-          ← Volver al grupo
+          {t('roleWorkspace.volver_al_grupo')}
         </button>
         <button
           type="button"
@@ -157,55 +159,55 @@ export default function TeacherStudentDetail({
           onClick={() => setRefresh((previous) => previous + 1)}
           disabled={summaryLoading || historyLoading}
         >
-          Actualizar ficha
+          {t('roleWorkspace.actualizar_ficha')}
         </button>
       </div>
 
       <header className="student-detail-heading">
-        <p className="eyebrow">{groupName} · Matrícula {enrollmentId}</p>
+        <p className="eyebrow">{groupName} {t('roleWorkspace.enrollment_heading')} {enrollmentId}</p>
         <h2>{studentName}</h2>
-        {(summary?.alias ?? alias) && <p className="students-note">Alias: {summary?.alias ?? alias}</p>}
+        {(summary?.alias ?? alias) && <p className="students-note">{t('roleWorkspace.alias')}{" "} {summary?.alias ?? alias}</p>}
       </header>
 
       <div className="student-detail-block">
-        <h3>Resumen de karma</h3>
-        {summaryLoading && <p role="status">Cargando el resumen...</p>}
-        {summaryError && <p role="alert" className="error-message">{summaryError}</p>}
+        <h3>{t('roleWorkspace.resumen_de_karma')}</h3>
+        {summaryLoading && <p role="status">{t('roleWorkspace.cargando_el_resumen')}</p>}
+        {summaryError && <p role="alert" className="error-message">{label(summaryError)}</p>}
         {summary && !summaryLoading && (
           <>
             <div className="karma-summary-grid">
               <div className="karma-stat karma-stat-primary">
-                <span>Karma actual</span>
+                <span>{t('roleWorkspace.karma_actual')}</span>
                 <strong>{numberFormat.format(summary.current_karma)}</strong>
               </div>
               <div className="karma-stat">
-                <span>Karma inicial</span>
+                <span>{t('system.initialShort')}</span>
                 <strong>{numberFormat.format(summary.initial_karma)}</strong>
               </div>
               <div className="karma-stat">
-                <span>Variación neta</span>
+                <span>{t('roleWorkspace.variacion_neta')}</span>
                 <strong>{formatSignedPoints(summary.net_points)}</strong>
               </div>
               <div className="karma-stat">
-                <span>Nivel</span>
-                <strong className="karma-level">{levelIndicator ? `${levelIndicator} ` : ''}{level ?? 'Sin informar'}</strong>
+                <span>{t('rankingView.level')}</span>
+                <strong className="karma-level">{levelIndicator ? `${levelIndicator} ` : ''}{level ?? t('roleWorkspace.sin_informar')}</strong>
               </div>
             </div>
             <p className="students-note">
-              {numberFormat.format(summary.valid_movements)} anotaciones válidas ·{' '}
-              {numberFormat.format(summary.cancelled_movements)} anuladas
+              {numberFormat.format(summary.valid_movements)} {" "}{t('roleWorkspace.anotaciones_validas')}{' '}
+              {numberFormat.format(summary.cancelled_movements)} {" "}{t('roleWorkspace.anuladas')}
             </p>
-            {levelPrivileges && <p className="students-note"><strong>Privilegios del nivel:</strong> {levelPrivileges}</p>}
+            {levelPrivileges && <p className="students-note"><strong>{t('roleWorkspace.privilegios_del_nivel')}</strong> {levelPrivileges}</p>}
             {!level && (
               <p className="students-note">
-                No se ha podido determinar el nivel. Revisa la configuración de niveles.
+                {t('roleWorkspace.no_se_ha_podido_determinar_el_nivel_revisa_la_configuracion_de_niveles')}
               </p>
             )}
           </>
         )}
       </div>
 
-      <button type="button" className="button-primary" onClick={() => setRegisterOpen(true)}>Registrar Karma</button>
+      <button type="button" className="button-primary" onClick={() => setRegisterOpen(true)}>{t('roleWorkspace.registrar_karma')}</button>
       {registerOpen && (
           <TeacherKarmaForm
             enrollmentId={enrollmentId}
@@ -223,12 +225,12 @@ export default function TeacherStudentDetail({
 
       <div className="student-detail-block">
         <div className="groups-toolbar">
-          <h3>Historial de movimientos</h3>
+          <h3>{t('roleWorkspace.historial_de_movimientos')}</h3>
           {history && !historyLoading && (
-            <span className="history-count">{numberFormat.format(total)} en total</span>
+            <span className="history-count">{numberFormat.format(total)} {t('roleWorkspace.total_suffix')}</span>
           )}
           <label className="students-note" htmlFor={`history-page-size-${enrollmentId}`}>
-            Por página{' '}
+            {t('roleWorkspace.por_pagina')}{' '}
             <select
               id={`history-page-size-${enrollmentId}`}
               value={pageSize}
@@ -262,25 +264,25 @@ export default function TeacherStudentDetail({
           />
         )}
 
-        {historyLoading && <p role="status">Cargando el historial...</p>}
-        {historyError && <p role="alert" className="error-message">{historyError}</p>}
+        {historyLoading && <p role="status">{t('roleWorkspace.cargando_el_historial')}</p>}
+        {historyError && <p role="alert" className="error-message">{label(historyError)}</p>}
         {history && !historyLoading && history.items.length === 0 && (
-          <p className="groups-empty">No hay movimientos en esta página.</p>
+          <p className="groups-empty">{t('roleWorkspace.no_hay_movimientos_en_esta_pagina')}</p>
         )}
         {history && !historyLoading && history.items.length > 0 && (
-          <p className="students-note">La fecha de la conducta indica cuándo ocurrió. La fecha del registro indica cuándo la guardó el profesorado. Pueden diferir en los registros retroactivos.</p>
+          <p className="students-note">{t('roleWorkspace.la_fecha_de_la_conducta_indica_cuando_ocurrio_la_fecha_del_registro_indica_cuando_la_guardo_el_profesorado_pueden_diferir_en_los_registros_retroactivos')}</p>
         )}
         {history && !historyLoading && history.items.length > 0 && (
           <div className="student-table-scroll">
             <table className="student-table history-table">
               <thead>
                 <tr>
-                  <th scope="col">Fecha de la conducta</th>
-                  <th scope="col">Fecha del registro</th>
-                  <th scope="col">Conducta</th>
-                  <th scope="col">Puntos</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Acciones</th>
+                  <th scope="col">{t('roleWorkspace.fecha_de_la_conducta')}</th>
+                  <th scope="col">{t('roleWorkspace.fecha_del_registro')}</th>
+                  <th scope="col">{t('catalog.behavior')}</th>
+                  <th scope="col">{t('catalog.points')}</th>
+                  <th scope="col">{t('catalog.status')}</th>
+                  <th scope="col">{t('catalog.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -293,25 +295,25 @@ export default function TeacherStudentDetail({
                   const cancelledAt = readString(item, 'cancelled_at')
                   return (
                     <tr key={item.id} className={cancelled ? 'movement-cancelled' : undefined}>
-                      <td>{formatTimestamp(occurredAt)}</td>
-                      <td>{formatTimestamp(createdAt)}</td>
+                      <td>{formatTimestamp(occurredAt, i18n.language)}</td>
+                      <td>{formatTimestamp(createdAt, i18n.language)}</td>
                       <td>
                         <strong>{item.behavior_name_applied}</strong>
                         {observation && <small className="movement-observation">{observation}</small>}
                         {cancelled && cancellationReason && (
                           <small className="movement-observation">
-                            Motivo de la anulación: {cancellationReason}
+                            {t('roleWorkspace.motivo_de_la_anulacion')}{" "} {cancellationReason}
                           </small>
                         )}
                         {cancelled && cancelledAt && (
                           <small className="movement-observation">
-                            Anulado el {formatTimestamp(cancelledAt)}
+                            {t('roleWorkspace.anulado_el')}{" "} {formatTimestamp(cancelledAt, i18n.language)}
                           </small>
                         )}
                       </td>
                       <td className="karma-value">{formatSignedPoints(item.points_applied)}</td>
                       <td>
-                        {cancelled ? <span className="history-status-cancelled">Anulado</span> : 'Válido'}
+                        {cancelled ? <span className="history-status-cancelled">{t('reports_void_item')}</span> : t('reports_valid_item')}
                       </td>
                       <td>
                         {!cancelled ? (
@@ -323,9 +325,9 @@ export default function TeacherStudentDetail({
                               setCancellationNotice(null)
                               setSelectedMovement(item)
                             }}
-                            aria-label={`Anular movimiento ${item.id}: ${item.behavior_name_applied}`}
+                            aria-label={t('roleWorkspace.cancel_named_movement', { id: item.id, name: item.behavior_name_applied })}
                           >
-                            Anular
+                            {t('audit_action_CANCEL')}
                           </button>
                         ) : '—'}
                       </td>
@@ -338,8 +340,8 @@ export default function TeacherStudentDetail({
         )}
 
         {history && !historyLoading && !historyError && total > 0 && (
-          <nav className="history-pagination" aria-label="Paginación del historial">
-            <span>Movimientos {numberFormat.format(from)}–{numberFormat.format(to)} de {numberFormat.format(total)}</span>
+          <nav className="history-pagination" aria-label={t('roleWorkspace.paginacion_del_historial')}>
+            <span>{t('roleWorkspace.movimientos')}{" "} {numberFormat.format(from)}–{numberFormat.format(to)} de {numberFormat.format(total)}</span>
             <div>
               <button
                 type="button"
@@ -350,7 +352,7 @@ export default function TeacherStudentDetail({
                   setOffset((previous) => Math.max(0, previous - pageSize))
                 }}
               >
-                Anteriores
+                {t('roleWorkspace.anteriores')}
               </button>
               <button
                 type="button"
@@ -361,7 +363,7 @@ export default function TeacherStudentDetail({
                   setOffset((previous) => previous + pageSize)
                 }}
               >
-                Siguientes
+                {t('roleWorkspace.siguientes')}
               </button>
             </div>
           </nav>
