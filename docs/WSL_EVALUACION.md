@@ -16,20 +16,34 @@ Ejecuta la primera orden una sola vez. En el primer inicio, crea el usuario de U
 
 ## Copiar y verificar el ZIP
 
-Guarda `karma-fpgb-PEC3.zip` y su archivo `.sha256` juntos en una carpeta accesible desde WSL. Por ejemplo, prepara `C:\Users\Public\KarmaFPGB\evaluacion` en Windows y copia allí ambos archivos. Ejecuta los comandos siguientes dentro de Ubuntu-Evaluacion:
+Descarga la última entrega publicada desde la [carpeta evaluacion del repositorio](https://github.com/joseblanco-web/karma.clasesfp.com/tree/main/evaluacion). En cada publicación se sustituyen juntos el ZIP y su huella, conservando los nombres de ambos archivos.
 
-```bash
+En el portátil de evaluación, guarda juntos los dos archivos de la entrega, el ZIP y su huella. Por ejemplo, copia ambos en la carpeta Windows «C:/Users/Public/KarmaFPGB/evaluacion». Desde Ubuntu-Evaluacion, prepara una carpeta nueva para la entrega y verifica el archivo.
+
+~~~bash
 sudo apt-get update
 sudo apt-get install -y unzip
-mkdir -p ~/karma-entrega
-cd ~/karma-entrega
+mkdir ~/karma-entrega-0b961fb
+cd ~/karma-entrega-0b961fb
 cp /mnt/c/Users/Public/KarmaFPGB/evaluacion/karma-fpgb-PEC3.zip{,.sha256} .
 sha256sum -c karma-fpgb-PEC3.zip.sha256
+~~~
+
+El resultado debe ser `karma-fpgb-PEC3.zip: OK`. Si falla, vuelve a copiar ambos archivos antes de extraerlos. Para la entrega de ejemplo de esta guía, generada desde 0b961fb, la huella es:
+
+~~~text
+32e64ad8c22838c5a8a0f0f83e859088b6648ba8a6fd5019fca9df83acb8f396
+~~~
+
+Después de verificar la huella, extrae el ZIP y consulta su archivo de revisión.
+
+~~~bash
 unzip karma-fpgb-PEC3.zip
 cd karma-fpgb
-```
+cat REVISION
+~~~
 
-Comprueba que la huella devuelve `OK` antes de extraer. Usa un directorio de extracción nuevo para cada entrega que quieras probar.
+Si estás probando la entrega de ejemplo, debe mostrar `0b961fbc5f00e52b1c60da3221610cf8571da634`. Incluye la guía pública de despliegue actualizada. Si has descargado una entrega posterior, verifica la huella con el archivo que venía junto al ZIP y contrasta REVISION con el commit anunciado para esa entrega.
 
 ## Instalar y arrancar
 
@@ -38,15 +52,15 @@ Antes de arrancar la evaluación, detén los servidores de Karma en otras distri
 En Ubuntu-Evaluacion, ejecuta la instalación inicial desde la carpeta del proyecto:
 
 ```bash
-cd ~/karma-entrega/karma-fpgb
+cd ~/karma-entrega-0b961fb/karma-fpgb
 bash instalar.sh --eval
 ```
 
-Ejecuta el instalador como usuario normal. En la primera instalación, indica el correo, nombre, apellidos y contraseña del administrador de Karma. Usa un correo distinto al de las cuentas de demostración y una contraseña de al menos 12 caracteres. La instalación crea la base SQLite, aplica las migraciones e importa los datos de demostración. Espera al mensaje «Instalación completada».
+Ejecuta el instalador como usuario normal. En la primera instalación, indica el correo, nombre, apellidos y contraseña del administrador de Karma. Usa un correo distinto al de las cuentas de demostración y una contraseña de al menos 12 caracteres. La instalación crea la base SQLite, aplica las migraciones e importa los datos de demostración automáticamente. Para cargar la demo, ejecuta el comando tal como aparece arriba, con solo la opción `--eval`. Espera al mensaje «Instalación completada».
 
 ### Arrancar desde la carpeta del proyecto
 
-Una vez instalado, ejecuta este comando desde `~/karma-entrega/karma-fpgb` cada vez que quieras iniciar la evaluación:
+Una vez instalado, ejecuta este comando desde `~/karma-entrega-0b961fb/karma-fpgb` cada vez que quieras iniciar la evaluación:
 
 ```bash
 bash arrancar.sh --eval
@@ -56,15 +70,17 @@ Los registros aparecen en la misma terminal de Ubuntu. Pulsa **Ctrl+C en esa ter
 
 Abre la [aplicación](http://127.0.0.1:8000/) desde Windows. También están disponibles [Swagger](http://127.0.0.1:8000/docs), [ReDoc](http://127.0.0.1:8000/redoc) y el [estado de la API](http://127.0.0.1:8000/api/health). Entra con la cuenta administrativa y completa el cambio de contraseña. El instalador autoriza el origen local `http://127.0.0.1:8000` en instalaciones nuevas.
 
+Para comprobar la carga inicial, abre **Académico** y verifica que hay **1 grupo, 17 estudiantes y 17 matrículas**. La demo incluye **166 movimientos de karma**. Comprueba también que el estado de la API devuelve `status: ok`.
+
 ### Arrancar desde PowerShell en una ventana aparte
 
 Con Karma ya instalado, ejecuta esta orden en PowerShell. Si tu usuario de Ubuntu es distinto, sustituye `falken` por su nombre en la ruta.
 
 ```powershell
-Start-Process wsl.exe -ArgumentList "-d Ubuntu-Evaluacion --cd /home/falken/karma-entrega/karma-fpgb -- bash arrancar.sh --eval"
+Start-Process wsl.exe -ArgumentList "-d Ubuntu-Evaluacion --cd /home/falken/karma-entrega-0b961fb/karma-fpgb -- bash arrancar.sh --eval"
 ```
 
-La ventana nueva muestra los registros de Uvicorn y mantiene el servidor en primer plano. Abre [Karma en el puerto 8000](http://127.0.0.1:8000/). Para detenerlo, pulsa **Ctrl+C en la ventana nueva donde ves los registros**.
+La ventana nueva muestra los registros de Uvicorn y mantiene el servidor en primer plano. Para detenerlo, pulsa **Ctrl+C en la ventana nueva donde ves los registros**.
 
 ## Continuar el desarrollo desde el ZIP
 
@@ -81,39 +97,12 @@ La primera orden prepara Node.js y las dependencias de desarrollo. `--sin-demo` 
 
 ## Cargar los datos de demostración después de instalar
 
-La instalación normal de evaluación ya incluye la demo. Si la aplicación muestra los datos de demostración, arráncala directamente. Usa este procedimiento solo si instalaste con `--sin-demo` y la base de evaluación sigue vacía de datos de trabajo. El instalador conserva la cuenta administradora y bloquea la carga si detecta usuarios o datos de trabajo.
+Aplica este paso solo si instalaste con `--sin-demo` y la base de evaluación sigue vacía de datos de trabajo. El instalador conserva la cuenta administradora y bloquea la carga si detecta usuarios o datos de trabajo.
 
-Antes de cargar la demo, detén evaluación con **Ctrl+C en su terminal de arranque** si está abierta. Si hay una instancia de desarrollo en marcha, detenla también para liberar el puerto 8000.
+Detén Karma y repite la [instalación inicial](#instalar-y-arrancar) desde la carpeta del proyecto. Si prefieres lanzar solo esa instalación desde PowerShell, ajusta el nombre del usuario de Ubuntu en esta orden:
 
-### Entrar en Ubuntu-Evaluacion y ejecutar en Bash
+~~~powershell
+wsl -d Ubuntu-Evaluacion --cd /home/falken/karma-entrega-0b961fb/karma-fpgb -- bash instalar.sh --eval
+~~~
 
-Desde PowerShell, abre la distribución:
-
-```powershell
-wsl -d Ubuntu-Evaluacion
-```
-
-Cuando aparezca el prompt de Ubuntu, ejecuta:
-
-```bash
-cd ~/karma-entrega/karma-fpgb
-bash instalar.sh --eval
-```
-
-Espera a que aparezca «Instalación completada». En esa misma terminal, ejecuta `bash arrancar.sh --eval` para iniciar Karma. Pulsa **Ctrl+C en esa terminal** para detenerlo.
-
-### Ejecutar directamente desde PowerShell
-
-Con los servidores ya detenidos, ejecuta:
-
-```powershell
-wsl -d Ubuntu-Evaluacion --cd /home/falken/karma-entrega/karma-fpgb -- bash instalar.sh --eval
-```
-
-Cuando termine la instalación, abre una ventana aparte con los registros visibles:
-
-```powershell
-Start-Process wsl.exe -ArgumentList "-d Ubuntu-Evaluacion --cd /home/falken/karma-entrega/karma-fpgb -- bash arrancar.sh --eval"
-```
-
-Abre [Karma en el puerto 8000](http://127.0.0.1:8000/). Una carga inicial incluye 17 estudiantes, 1 grupo y 166 movimientos. Si también arrancas con `--dev` desde esta misma carpeta, verás esos datos en ambos modos.
+Cuando termine, sigue cualquiera de los dos métodos de arranque descritos arriba.
