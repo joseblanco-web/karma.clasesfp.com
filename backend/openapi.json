@@ -1430,6 +1430,24 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "MemoryMetrics": {
+        "properties": {
+          "available_bytes": {
+            "title": "Available Bytes",
+            "type": "integer"
+          },
+          "total_bytes": {
+            "title": "Total Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_bytes",
+          "available_bytes"
+        ],
+        "title": "MemoryMetrics",
+        "type": "object"
+      },
       "PasswordResetResult": {
         "description": "Respuesta del restablecimiento con el identificador de cuenta y la contraseña temporal de entrega.\n\nCampos: user_id, temporary_password.",
         "properties": {
@@ -1857,6 +1875,98 @@
         "title": "SystemChanges",
         "type": "object"
       },
+      "SystemMetrics": {
+        "properties": {
+          "backend_rss_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backend Rss Bytes"
+          },
+          "cpu_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpu Percent"
+          },
+          "deployment": {
+            "enum": [
+              "development",
+              "evaluation",
+              "caddy",
+              "backend"
+            ],
+            "title": "Deployment",
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "linux",
+              "wsl"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "title": "Measured At",
+            "type": "string"
+          },
+          "memory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemoryMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "processes_visible": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processes Visible"
+          },
+          "tcp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TcpMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "measured_at",
+          "environment",
+          "deployment",
+          "cpu_percent",
+          "memory",
+          "processes_visible",
+          "backend_rss_bytes",
+          "tcp"
+        ],
+        "title": "SystemMetrics",
+        "type": "object"
+      },
       "SystemRead": {
         "description": "Valores de la configuración global que devuelve la API.\n\nCampos: current_academic_year, initial_karma, ranking_mode.",
         "properties": {
@@ -1884,6 +1994,34 @@
           "ranking_mode"
         ],
         "title": "SystemRead",
+        "type": "object"
+      },
+      "TcpMetrics": {
+        "properties": {
+          "established": {
+            "title": "Established",
+            "type": "integer"
+          },
+          "includes_ipv6": {
+            "title": "Includes Ipv6",
+            "type": "boolean"
+          },
+          "listening": {
+            "title": "Listening",
+            "type": "integer"
+          },
+          "other": {
+            "title": "Other",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "listening",
+          "established",
+          "other",
+          "includes_ipv6"
+        ],
+        "title": "TcpMetrics",
         "type": "object"
       },
       "TeacherBehaviorRead": {
@@ -6372,6 +6510,53 @@
           }
         ],
         "summary": "Modificar la configuración del sistema",
+        "tags": [
+          "Administración - Configuración"
+        ]
+      }
+    },
+    "/api/admin/system-settings/metrics": {
+      "get": {
+        "description": "Entrega métricas agregadas sin renovar la sesión por el sondeo.",
+        "operationId": "read_system_metrics_api_admin_system_settings_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMetrics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Autenticación necesaria o sesión inválida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KarmaApiErrorResponse"
+                }
+              }
+            },
+            "description": "Permisos insuficientes o protección de origen"
+          }
+        },
+        "security": [
+          {
+            "KarmaSession": []
+          }
+        ],
+        "summary": "Consultar métricas del entorno del servidor",
         "tags": [
           "Administración - Configuración"
         ]
