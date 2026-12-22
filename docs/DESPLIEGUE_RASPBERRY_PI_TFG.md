@@ -29,12 +29,35 @@ El CNAME de karma.clasesfp.com apunta a jblancov.ddns.net, un nombre DDNS de No-
 Desarrollo: Ubuntu sobre WSL, Vite en 5173 y backend en 8000. Evaluación: Ubuntu 24.04, Python 3.12 y frontend compilado servido por FastAPI. Producción: Debian 12, Python 3.11.2, frontend estático servido por Caddy y backend gestionado por systemd. La compilación se realiza en Ubuntu-Karma, no en la Raspberry Pi durante la actualización documentada.
 
 ## Actualización y validación
+
+### Despliegue inicial desde el repositorio público en v1.4.0
+
 El 22 de diciembre de 2026 se actualizó a v1.4.0 (commit 197cddb23267a11cb39679ed9e3086182659dca4), usando código del repositorio público joseblanco-web/karma.clasesfp.com. Se verificó el entregable SHA-256 y su revisión, se preparó una instalación de staging y se transfirió el frontend compilado. Tras detener el backend se generó una copia SQLite y se migró otra copia de 8a9b2c3d4e5f a 91d2a6e5f703. Se verificaron integridad, claves foráneas y conservación de datos de las 11 tablas anteriores. Tras la publicación se comprobaron systemd, API local y entrega de HTML y JavaScript mediante HTTPS contra Caddy.
 
-![Flujo de actualización, validación y recuperación](imagenes/raspberry-pi-flujo-despliegue.png)
+![Flujo de actualización, migración y recuperación de v1.4.0](imagenes/raspberry-pi-flujo-despliegue.png)
+
+### Actualización a v1.5.0 y perfil de Caddy
+
+La Raspberry Pi se actualizó a [v1.5.0](https://github.com/joseblanco-web/karma.clasesfp.com/tree/v1.5.0), commit ec4de2b36a73a4dbe5982919f89ad08eead9a2dd. El frontend se compiló en Ubuntu-Karma y se verificó la huella SHA-256 del archivo transferido. Con el backend detenido se realizó una copia consistente de SQLite y se comprobaron su integridad y sus claves foráneas. La base desplegada coincidía byte a byte con la copia antes del arranque. Alembic ya estaba en 91d2a6e5f703 y no había migraciones pendientes.
+
+Se declaró el perfil de producción mediante una configuración adicional de systemd para el servicio del backend:
+
+~~~ini
+[Service]
+Environment=KARMA_RUNTIME_MODE=caddy
+~~~
+
+El panel **Configuración → Estado del servidor** consulta el endpoint administrativo de métricas cada cinco segundos y utiliza el perfil declarado para elegir el diagrama. En ese perfil, Caddy sirve la interfaz estática y reenvía las peticiones de API a FastAPI. Los recuentos de conexiones TCP corresponden al entorno visible por el backend.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Arranque | Servicio systemd activo y respuesta satisfactoria de /api/health en el backend local. |
+| HTTPS a través de Caddy | Se comprobó desde la Raspberry Pi la entrega del HTML, del JavaScript de v1.5.0 y de /api/health, usando el dominio público como nombre del servidor. |
+| Perfil de métricas | Se verificó la variable caddy en el proceso activo y el recolector devolvió el perfil caddy en Linux. |
+| Control de acceso | La ruta de métricas devolvió HTTP 401 sin sesión. La visualización con una sesión administradora quedó fuera de esa comprobación en producción. |
 
 ## Alcance y trabajo futuro
 Las comprobaciones HTTPS con resolución forzada a loopback no acreditan acceso desde una red externa. El mecanismo de rollback se incorporó al procedimiento, pero no se dispone de una prueba de recuperación controlada. Quedan pendientes la automatización de copias, la independencia del entorno virtual, la renovación TLS y las pruebas funcionales completas. No se incluyen cuentas, direcciones LAN ni rutas privadas.
 
 ## Fuentes
-Registro del despliegue v1.4.0, inventario del servidor y capturas de configuración del router aportados el 22/12/2026. Repositorio: https://github.com/joseblanco-web/karma.clasesfp.com . La redacción refleja las evidencias aportadas; no se ha ejecutado una nueva verificación.
+Registros de despliegue de v1.4.0 y v1.5.0, comprobaciones en la Raspberry Pi y capturas de configuración del router aportadas para v1.4.0. [Repositorio público de Karma FPGB](https://github.com/joseblanco-web/karma.clasesfp.com).
